@@ -13,7 +13,9 @@ class ApplyWallpaperUseCase(
     private val applyComposition: ApplyCompositionUseCase
 ) {
     suspend operator fun invoke(entry: WallpaperEntry, dark: Boolean): Boolean {
+        // returns at once (the pick is shown first); decoding and setting happen in the background
         if (!library.setWallpaper(entry, dark)) return false
+        library.prefetch(entry)
         val linked = library.screenOf(entry.key)
         if (linked != null) {
             applyComposition(clockStyle = linked.style, composition = linked.composition)

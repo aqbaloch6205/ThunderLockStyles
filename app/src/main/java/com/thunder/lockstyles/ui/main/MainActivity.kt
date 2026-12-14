@@ -12,6 +12,7 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thunder.lockstyles.ThunderLockStylesApp
 import com.thunder.lockstyles.domain.model.ClockGeometry
@@ -46,7 +47,11 @@ class MainActivity : ComponentActivity() {
         setResult(RESULT_OK)
         holdSplash()
         setContent {
-            val wallpaper by appViewModel.wallpaper.collectAsStateWithLifecycle()
+            val systemWallpaper by appViewModel.wallpaper.collectAsStateWithLifecycle()
+            // the wallpaper that was just picked shows at once, before the system has finished setting it
+            val picked by container.wallpaperLibrary.preview.collectAsStateWithLifecycle()
+            val pickedImage = androidx.compose.runtime.remember(picked) { picked?.asImageBitmap() }
+            val wallpaper = pickedImage ?: systemWallpaper
             val geometry by appViewModel.geometry.collectAsStateWithLifecycle()
             val faceData by appViewModel.faceData.collectAsStateWithLifecycle()
             val sampleFaceData by appViewModel.sampleFaceData.collectAsStateWithLifecycle()

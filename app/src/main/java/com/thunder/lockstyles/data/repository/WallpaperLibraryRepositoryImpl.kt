@@ -13,7 +13,13 @@ import com.thunder.lockstyles.domain.model.WallpaperEntry
 import com.thunder.lockstyles.domain.model.WallpaperScreen
 import com.thunder.lockstyles.domain.repository.WallpaperLibraryRepository
 import java.io.File
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
@@ -31,6 +37,18 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
     private val thumbs = object : LruCache<String, Bitmap>(THUMB_CACHE) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
     }
+
+    // decoded full size pictures of the wallpapers used lately (light and dark), so applying one again needs no decode
+    private val full = object : LruCache<String, Bitmap>(FULL_CACHE) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+    }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Volatile
+    private var applyJob: Job? = null
+    private val previewFlow = MutableStateFlow<Bitmap?>(null)
+    private val thumbDir = File(context.cacheDir, THUMB_DIR).apply { mkdirs() }
+
+    override val preview: StateFlow<Bitmap?> = previewFlow
 
     private val key = MutableStateFlow(resolveKey())
     private val linked = MutableStateFlow(linkedKeysNow())
@@ -119,27 +137,62 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
         val path = entry.path(dark) ?: return@withContext null
         val id = "$path@$width"
         thumbs.get(id)?.let { return@withContext it }
+        // small copies of the pictures that were shown are kept on disk, so the next start needs no big decode
+        val file = File(thumbDir, "${(id + File(path).lastModified()).hashCode().toUInt()}.jpg")
+        if (file.isFile) BitmapFactory.decodeFile(file.path)?.let { thumbs.put(id, it); return@withContext it }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(path, bounds)
         var sample = 1
         while (bounds.outWidth / (sample * 2) >= width) sample *= 2
         val bitmap = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
-        bitmap?.also { thumbs.put(id, it) }
+        bitmap?.also {
+            thumbs.put(id, it)
+            runCatching { file.outputStream().use { out -> it.compress(Bitmap.CompressFormat.JPEG, 90, out) } }
+        }
     }
 
-    override suspend fun setWallpaper(entry: WallpaperEntry, dark: Boolean): Boolean = withContext(Dispatchers.IO) {
-        val path = entry.path(dark) ?: return@withContext false
-        val bitmap = BitmapFactory.decodeFile(path) ?: return@withContext false
-        runCatching {
-            val id = manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
-            synchronized(this@WallpaperLibraryRepositoryImpl) {
-                prefs.edit {
-                    putString(CURRENT_KEY, entry.key)
-                    putInt(LAST_ID, if (id > 0) id else wallpaperId())
-                }
-                key.value = entry.key
+    private fun fullBitmap(path: String): Bitmap? =
+        full.get(path) ?: BitmapFactory.decodeFile(path)?.also { full.put(path, it) }
+
+    override fun prefetch(entry: WallpaperEntry) {
+        scope.launch {
+            listOfNotNull(entry.lightPath, entry.darkPath).distinct().forEach { runCatching { fullBitmap(it) } }
+        }
+    }
+
+    override fun appliedDark(): Boolean? = if (prefs.contains(APPLIED_DARK)) prefs.getBoolean(APPLIED_DARK, false) else null
+
+    override suspend fun setWallpaper(entry: WallpaperEntry, dark: Boolean): Boolean {
+        val path = entry.path(dark) ?: return false
+        // the choice shows at once; the slow part (decode and set) runs in the background, the newest choice wins
+        synchronized(this) {
+            prefs.edit {
+                putString(CURRENT_KEY, entry.key)
+                putBoolean(APPLIED_DARK, dark)
             }
-        }.isSuccess
+            key.value = entry.key
+        }
+        applyJob?.cancel()
+        applyJob = scope.launch {
+            try {
+                val bitmap = fullBitmap(path) ?: return@launch
+                ensureActive()
+                previewFlow.value = bitmap
+                ensureActive()
+                val id = manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
+                synchronized(this@WallpaperLibraryRepositoryImpl) {
+                    prefs.edit { putInt(LAST_ID, if (id > 0) id else wallpaperId()) }
+                }
+                prefetch(entry)
+                delay(PREVIEW_HOLD_MS) // the real wallpaper is picked up by then
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            } finally {
+                if (applyJob === kotlin.coroutines.coroutineContext[Job]) previewFlow.value = null
+            }
+        }
+        return true
     }
 
     @Synchronized
@@ -173,8 +226,10 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
 
     @Synchronized
     private fun resolveKey(): String {
-        val id = wallpaperId()
         val stored = prefs.getString(CURRENT_KEY, null)
+        // a wallpaper is being set right now: its key is the current one even though the system has not caught up
+        if (stored != null && applyJob?.isActive == true) return stored
+        val id = wallpaperId()
         if (stored != null && prefs.getInt(LAST_ID, Int.MIN_VALUE) == id) return stored
         val fresh = "id:$id"
         prefs.edit {
@@ -206,9 +261,13 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
         )
         const val PREFS = "wallpaper_screens"
         const val CURRENT_KEY = "current_key"
+        const val APPLIED_DARK = "applied_dark"
+        const val THUMB_DIR = "wallthumbs"
+        const val FULL_CACHE = 72 * 1024 * 1024
+        const val PREVIEW_HOLD_MS = 1200L
         const val LAST_ID = "last_id"
         const val LINK = "link_"
-        const val THUMB_CACHE = 24 * 1024 * 1024
+        const val THUMB_CACHE = 48 * 1024 * 1024
         val IMAGE_EXT = setOf("webp", "jpg", "jpeg", "png")
     }
 }

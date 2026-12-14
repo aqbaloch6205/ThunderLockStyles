@@ -11,9 +11,11 @@ import com.thunder.lockstyles.domain.model.WallpaperScreen
 import com.thunder.lockstyles.domain.repository.SavedScreenRepository
 import com.thunder.lockstyles.domain.repository.WallpaperLibraryRepository
 import com.thunder.lockstyles.domain.usecase.PendingEdit
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
@@ -21,6 +23,8 @@ import org.json.JSONObject
  * wallpaper. The screen that is in use always mirrors the live clock and wallpaper, so edits made in the editor or on the
  * Clock / Wallpapers tabs show up here.
  */
+private const val CARD_PIXELS = 720
+
 class ScreensViewModel(
     private val repository: SavedScreenRepository,
     private val bridge: ScreenBridge,
@@ -35,18 +39,29 @@ class ScreensViewModel(
 
     private val faceCache = HashMap<Long, Pair<String, com.thunder.lockstyles.domain.model.ClockFace?>>()
 
+    private var entryCache: List<com.thunder.lockstyles.domain.model.WallpaperEntry>? = null
+
     init {
         viewModelScope.launch {
             list += repository.load()
             active = repository.activeId()
             syncActive()
             publish(loaded = true)
+            // both the light and the dark picture of every screen's wallpaper are decoded ahead, so cards and theme changes are instant
+            val entries = entryCache ?: wallpapers.entries().also { entryCache = it }
+            list.map { it.wallKey }.distinct().forEach { key ->
+                entries.firstOrNull { it.key == key }?.let { entry ->
+                    wallpapers.prefetch(entry)
+                    wallpapers.thumbnail(entry, true, CARD_PIXELS)
+                    wallpapers.thumbnail(entry, false, CARD_PIXELS)
+                }
+            }
         }
     }
 
     /** The screen in use takes the live clock and the current wallpaper. With no screens yet, the live one becomes the first. */
     private suspend fun syncActive() {
-        val json = bridge.export() ?: return
+        val json = withContext(Dispatchers.Default) { bridge.export() } ?: return
         val key = wallpapers.refreshKey()
         val index = list.indexOfFirst { it.id == active }
         if (index >= 0) {
@@ -79,8 +94,9 @@ class ScreensViewModel(
 
     /** Puts a screen on the lock screen and the home screen: its wallpaper first, then its clock and layout. */
     private suspend fun activate(screen: SavedScreen, dark: Boolean) {
-        bridge.apply(screen.json) // also holds back wallpaper binding while the wallpaper changes
-        wallpapers.entries().firstOrNull { it.key == screen.wallKey }?.let { wallpapers.setWallpaper(it, dark) }
+        // composing the clock is the heavy part: off the UI thread (this also holds back wallpaper binding)
+        withContext(Dispatchers.Default) { bridge.apply(screen.json) }
+        entryOf(screen.wallKey)?.let { wallpapers.setWallpaper(it, dark) }
         val root = runCatching { JSONObject(screen.json) }.getOrNull()
         if (root != null) {
             val composition = CompositionJsonMapper.fromJson(root.optString("composition").ifEmpty { null })
@@ -93,10 +109,10 @@ class ScreensViewModel(
     fun onUse(id: Long, dark: Boolean) {
         val screen = list.firstOrNull { it.id == id } ?: return
         if (id == active) return
-        viewModelScope.launch {
-            activate(screen, dark)
-            publish()
-        }
+        // the card shows "In use" at once; the clock, layout and wallpaper are applied in the background
+        active = id
+        publish()
+        viewModelScope.launch { activate(screen, dark) }
     }
 
     /** Opens the editor on a screen: it becomes the live one first, then the Home page takes the request. */
@@ -131,8 +147,11 @@ class ScreensViewModel(
         }
     }
 
+    private suspend fun entryOf(key: String) =
+        (entryCache ?: wallpapers.entries().also { entryCache = it }).firstOrNull { it.key == key }
+
     suspend fun wallpaper(key: String, dark: Boolean, width: Int): Bitmap? {
-        val entry = wallpapers.entries().firstOrNull { it.key == key } ?: return null
+        val entry = entryOf(key) ?: return null
         return wallpapers.thumbnail(entry, dark, width)
     }
 }

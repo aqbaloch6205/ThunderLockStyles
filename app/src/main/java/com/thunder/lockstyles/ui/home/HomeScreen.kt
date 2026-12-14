@@ -254,6 +254,7 @@ fun HomeScreen(
     val wallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri?.let { viewModel.onWallpaperPhoto(it, systemDark) }
     }
+    LaunchedEffect(systemDark) { viewModel.onSystemTheme(systemDark) }
     var actionsFor by remember { mutableStateOf<FacePreset?>(null) }
     var naming by remember { mutableStateOf<FacePreset?>(null) }
     var menuOpen by rememberSaveable { mutableStateOf(false) }

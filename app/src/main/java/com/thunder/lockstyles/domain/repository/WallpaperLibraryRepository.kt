@@ -9,9 +9,16 @@ import kotlinx.coroutines.flow.StateFlow
 interface WallpaperLibraryRepository {
     val currentKey: StateFlow<String>
     val linkedKeys: StateFlow<Set<String>>
+    /** The picture being applied, shown at once while the system wallpaper is still being set in the background. */
+    val preview: StateFlow<Bitmap?>
     suspend fun entries(): List<WallpaperEntry>
     suspend fun thumbnail(entry: WallpaperEntry, dark: Boolean, width: Int): Bitmap?
+    /** Returns at once: the choice is shown right away and the system wallpaper is set in the background. */
     suspend fun setWallpaper(entry: WallpaperEntry, dark: Boolean): Boolean
+    /** Decodes both the light and the dark picture of a wallpaper into the caches so a theme change is instant. */
+    fun prefetch(entry: WallpaperEntry)
+    /** Whether the wallpaper that was applied last was the dark picture (null when never applied from this app). */
+    fun appliedDark(): Boolean?
     fun refreshKey(): String
     fun screenOf(key: String): WallpaperScreen?
     fun bind(key: String, screen: WallpaperScreen)

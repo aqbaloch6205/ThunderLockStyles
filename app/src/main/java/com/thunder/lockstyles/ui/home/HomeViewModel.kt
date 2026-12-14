@@ -181,7 +181,19 @@ class HomeViewModel(
     }
 
     fun onWallpaperSelected(entry: WallpaperEntry, dark: Boolean) {
-        viewModelScope.launch { applyWallpaper(entry, dark) }
+        viewModelScope.launch(Dispatchers.Default) { applyWallpaper(entry, dark) }
+    }
+
+    /** A wallpaper that has a light and a dark picture follows the system theme. */
+    fun onSystemTheme(dark: Boolean) {
+        viewModelScope.launch(Dispatchers.Default) {
+            val applied = wallpaperLibrary.appliedDark() ?: return@launch
+            if (applied == dark) return@launch
+            val key = wallpaperLibrary.currentKey.value
+            val entry = wallpaperLibrary.entries().firstOrNull { it.key == key } ?: return@launch
+            if (entry.lightPath == null || entry.darkPath == null) return@launch
+            wallpaperLibrary.setWallpaper(entry, dark)
+        }
     }
 
     fun onWallpaperPhoto(uri: android.net.Uri, dark: Boolean) {
