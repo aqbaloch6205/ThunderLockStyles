@@ -1,5 +1,18 @@
 package com.thunder.lockstyles.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -55,6 +69,7 @@ import com.thunder.lockstyles.ui.theme.OnInk
 import com.thunder.lockstyles.ui.theme.OnInkMuted
 import com.thunder.lockstyles.ui.theme.onTint
 import kotlin.math.abs
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -75,6 +90,8 @@ fun ScreensScreen(
     val scope = rememberCoroutineScope()
     var confirming by remember { mutableStateOf(false) }
     val openingPage = remember { mutableStateOf(-1) }
+    var removing by remember { mutableStateOf<Long?>(null) }
+    var knownCount by remember { mutableIntStateOf(-1) }
 
     // start on the screen that is in use
     LaunchedEffect(state.loaded) {
@@ -84,6 +101,19 @@ fun ScreensScreen(
         openingPage.value = 0
     }
     LaunchedEffect(pager.currentPage) { confirming = false }
+    // the wallpaper of the card that was swiped to is decoded in the background, so using it is quick
+    LaunchedEffect(pager.settledPage, state.items.size) {
+        state.items.getOrNull(pager.settledPage)?.let { viewModel.onPageSettled(it.screen.id) }
+    }
+    // a new screen: the pager glides to it while its card animates in
+    LaunchedEffect(state.items.size, state.loaded) {
+        if (!state.loaded) return@LaunchedEffect
+        if (knownCount >= 0 && state.items.size > knownCount && state.addedId >= 0) {
+            val index = state.items.indexOfFirst { it.screen.id == state.addedId }
+            if (index >= 0) pager.animateScrollToPage(index, animationSpec = tween(320, easing = FastOutSlowInEasing))
+        }
+        knownCount = state.items.size
+    }
 
     BackdropScreen(
         content = {
@@ -97,17 +127,24 @@ fun ScreensScreen(
                     .padding(top = statusTop + 56.dp, bottom = navBottom + 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    stringResource(
-                        if (current.screen.id == state.activeId) R.string.screens_caption_in_use else R.string.screens_caption_tap,
-                        shown + 1,
-                        state.items.size
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = OnInkMuted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(vertical = 8.dp)
+                val caption = stringResource(
+                    if (current.screen.id == state.activeId) R.string.screens_caption_in_use else R.string.screens_caption_tap,
+                    shown + 1,
+                    state.items.size
                 )
+                AnimatedContent(
+                    targetState = caption,
+                    transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(100)) },
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    label = "caption"
+                ) { text ->
+                    Text(
+                        text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = OnInkMuted,
+                        textAlign = TextAlign.Center
+                    )
+                }
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     val cardHeight = maxHeight
                     val cardWidth = minOf(cardHeight * aspect, maxWidth * 0.72f)
@@ -120,16 +157,25 @@ fun ScreensScreen(
                     ) { page ->
                         val item = state.items.getOrNull(page) ?: return@HorizontalPager
                         val offset = abs(pager.currentPage - page + pager.currentPageOffsetFraction).coerceAtMost(1f)
+                        val id = item.screen.id
+                        // a new card grows in, a deleted card shrinks and fades out
+                        val entering = remember(id) { Animatable(if (id == state.addedId) 0f else 1f) }
+                        LaunchedEffect(id) {
+                            if (entering.value < 1f) entering.animateTo(1f, tween(320, easing = FastOutSlowInEasing))
+                        }
+                        val leaving by animateFloatAsState(if (removing == id) 0f else 1f, tween(240, easing = FastOutSlowInEasing), label = "leaving")
                         Box(
                             Modifier
                                 .width(cardWidth)
                                 .height(cardWidth / aspect)
                                 .graphicsLayer {
-                                    val s = 1f - 0.08f * offset
+                                    val presence = entering.value * leaving
+                                    val s = (1f - 0.08f * offset) * (0.84f + 0.16f * presence)
                                     scaleX = s
                                     scaleY = s
+                                    alpha = presence * (1f - 0.3f * offset)
                                 }
-                                .clickable {
+                                .clickable(enabled = removing == null) {
                                     if (page != pager.currentPage) scope.launch { pager.animateScrollToPage(page) }
                                     else viewModel.onUse(item.screen.id, dark)
                                 },
@@ -149,10 +195,21 @@ fun ScreensScreen(
                     Box(Modifier.width(112.dp), contentAlignment = Alignment.CenterStart) {
                         if (state.items.size > 1) {
                             AppButton(onClick = {
+                                if (removing != null) return@AppButton
                                 if (!confirming) confirming = true
                                 else {
                                     confirming = false
-                                    viewModel.onDelete(current.screen.id, dark)
+                                    val id = current.screen.id
+                                    val index = state.items.indexOfFirst { it.screen.id == id }
+                                    val neighbour = if (index < state.items.lastIndex) index + 1 else index - 1
+                                    removing = id
+                                    scope.launch {
+                                        // the card fades out while the pager glides to its neighbour, then it is removed
+                                        launch { pager.animateScrollToPage(neighbour, animationSpec = tween(260, easing = FastOutSlowInEasing)) }
+                                        delay(260)
+                                        viewModel.onDelete(id, dark)
+                                        removing = null
+                                    }
                                 }
                             }) {
                                 Text(stringResource(if (confirming) R.string.screens_confirm else R.string.action_delete))
@@ -194,20 +251,37 @@ private fun ScreenCard(item: ScreenItem, active: Boolean, currentKey: String, da
     val wallpaper by produceState<ImageBitmap?>(null, key, currentKey, dark, live, outer) {
         value = (if (live) outer else null) ?: viewModel.wallpaper(key, dark, CARD_PIXELS)?.asImageBitmap() ?: value
     }
+    // using a screen: the card settles with a small spring
+    val bump = remember { Animatable(1f) }
+    LaunchedEffect(active) {
+        if (active) {
+            bump.snapTo(0.95f)
+            bump.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
+        }
+    }
     CompositionLocalProvider(LocalWallpaper provides wallpaper, LocalDepth provides null) {
         LockscreenPreview(
             face = item.face,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = bump.value
+                    scaleY = bump.value
+                },
             cornerRadius = 28.dp,
             animateChanges = false
         ) {
-            if (active) {
+            AnimatedVisibility(
+                visible = active,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                enter = fadeIn(tween(200)) + scaleIn(tween(240), initialScale = 0.8f),
+                exit = fadeOut(tween(120)) + scaleOut(tween(160), targetScale = 0.8f)
+            ) {
                 Text(
                     stringResource(R.string.screens_in_use),
                     style = MaterialTheme.typography.labelLarge,
                     color = onTint(Accent),
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
                         .padding(bottom = 16.dp)
                         .clip(RoundedCornerShape(50))
                         .background(Accent)

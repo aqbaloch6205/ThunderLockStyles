@@ -17,6 +17,8 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -50,6 +52,34 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
     private val thumbDir = File(context.cacheDir, THUMB_DIR).apply { mkdirs() }
 
     override val preview: StateFlow<Bitmap?> = previewFlow
+
+    private val stagedFlow = MutableStateFlow<WallpaperEntry?>(null)
+    @Volatile
+    private var stagedDark = false
+    override val staged: StateFlow<WallpaperEntry?> = stagedFlow
+
+    override suspend fun stage(entry: WallpaperEntry, dark: Boolean): Boolean = withContext(Dispatchers.IO) {
+        val path = entry.path(dark) ?: return@withContext false
+        val bitmap = fullBitmap(path) ?: return@withContext false
+        stagedDark = dark
+        stagedFlow.value = entry
+        previewFlow.value = bitmap
+        true
+    }
+
+    override suspend fun commitStaged(): WallpaperEntry? {
+        val entry = stagedFlow.value ?: return null
+        val dark = stagedDark
+        // picking the wallpaper that is already on changes nothing
+        if (!setWallpaper(entry, dark)) discardStaged()
+        return entry
+    }
+
+    override fun discardStaged() {
+        if (stagedFlow.value == null) return
+        stagedFlow.value = null
+        if (applyJob?.isActive != true) previewFlow.value = null
+    }
 
     private val key = MutableStateFlow(resolveKey())
     private val linked = MutableStateFlow(linkedKeysNow())
@@ -185,6 +215,7 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
 
     override suspend fun setWallpaper(entry: WallpaperEntry, dark: Boolean): Boolean {
         val path = entry.path(dark) ?: return false
+        stagedFlow.value = null
         // the same picture is already on (or being set): setting it again only makes the system rebuild its theme colours,
         // restart SystemUI's wallpaper, rebind the launcher and relaunch the apps, which is the lag
         val unchanged = synchronized(this) {
@@ -192,7 +223,10 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
                 prefs.contains(APPLIED_DARK) && prefs.getBoolean(APPLIED_DARK, false) == dark &&
                 (applyJob?.isActive == true || prefs.getInt(LAST_ID, Int.MIN_VALUE) == wallpaperId())
         }
-        if (unchanged) return true
+        if (unchanged) {
+            if (applyJob?.isActive != true) previewFlow.value = null
+            return true
+        }
         // the choice shows at once; the slow part (decode and set) runs in the background, the newest choice wins
         synchronized(this) {
             prefs.edit {
@@ -201,14 +235,22 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
             }
             key.value = entry.key
         }
-        applyJob?.cancel()
+        // one system set at a time: a set that is already running is let finish (two at once make the system
+        // wallpaper migrate twice and can leave the stock picture), only a set that has not started yet is dropped
+        val previous = applyJob
         applyJob = scope.launch {
             try {
+                previous?.cancelAndJoin()
                 val bitmap = fullBitmap(path) ?: return@launch
                 ensureActive()
                 previewFlow.value = bitmap
                 ensureActive()
-                val id = manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
+                val id = withContext(NonCancellable) {
+                    runCatching { setSystem(bitmap) }.getOrElse {
+                        delay(RETRY_MS)
+                        setSystem(bitmap)
+                    }
+                }
                 synchronized(this@WallpaperLibraryRepositoryImpl) {
                     prefs.edit { putInt(LAST_ID, if (id > 0) id else wallpaperId()) }
                 }
@@ -223,6 +265,9 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
         }
         return true
     }
+
+    private fun setSystem(bitmap: Bitmap): Int =
+        manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
 
     @Synchronized
     override fun refreshKey(): String = resolveKey().also { key.value = it }
@@ -295,6 +340,7 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
         const val THUMB_DIR = "wallthumbs"
         const val FULL_CACHE = 72 * 1024 * 1024
         const val PREVIEW_HOLD_MS = 1200L
+        const val RETRY_MS = 400L
         const val LAST_ID = "last_id"
         const val LINK = "link_"
         const val THUMB_CACHE = 48 * 1024 * 1024

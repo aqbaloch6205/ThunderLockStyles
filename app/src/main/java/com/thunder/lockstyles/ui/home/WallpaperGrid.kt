@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -50,7 +51,47 @@ internal fun WallpaperGrid(
     ui: WallpaperUi,
     thumbnail: suspend (WallpaperEntry, Boolean, Int) -> Bitmap?,
     onSelect: (WallpaperEntry, Boolean) -> Unit,
-    onPickPhoto: () -> Unit
+    onPickPhoto: () -> Unit,
+    onApply: () -> Unit = {},
+    onCancel: () -> Unit = {}
+) {
+    Box(Modifier.fillMaxSize()) {
+        WallpaperTiles(ui, thumbnail, onSelect, onPickPhoto, bottomInset = if (ui.previewing) APPLY_BAR else 0.dp)
+        androidx.compose.animation.AnimatedVisibility(
+            visible = ui.previewing,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) +
+                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(220)) { it / 2 },
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) +
+                androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(160)) { it / 2 }
+        ) {
+            androidx.compose.foundation.layout.Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+            ) {
+                androidx.compose.material3.FilledTonalButton(
+                    onClick = onCancel,
+                    modifier = Modifier.weight(1f).height(48.dp)
+                ) { Text(stringResource(R.string.action_cancel)) }
+                androidx.compose.material3.Button(
+                    onClick = onApply,
+                    modifier = Modifier.weight(1f).height(48.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.White)
+                ) { Text(stringResource(R.string.action_apply)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WallpaperTiles(
+    ui: WallpaperUi,
+    thumbnail: suspend (WallpaperEntry, Boolean, Int) -> Bitmap?,
+    onSelect: (WallpaperEntry, Boolean) -> Unit,
+    onPickPhoto: () -> Unit,
+    bottomInset: androidx.compose.ui.unit.Dp
 ) {
     val dark = isSystemInDarkTheme()
     val widthPx = with(androidx.compose.ui.platform.LocalDensity.current) { TILE_WIDTH.roundToPx() }
@@ -65,7 +106,7 @@ internal fun WallpaperGrid(
             .fadingEdges(grid, Orientation.Vertical, FADE),
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(start = 20.dp, top = FADE, end = 20.dp, bottom = FADE)
+        contentPadding = PaddingValues(start = 20.dp, top = FADE, end = 20.dp, bottom = FADE + bottomInset)
     ) {
         item(key = "pick") {
             Tile(selected = false, linked = false, onClick = onPickPhoto) {
@@ -177,4 +218,5 @@ private fun Tile(selected: Boolean, linked: Boolean, onClick: () -> Unit, conten
 
 private val TILE_WIDTH = 96.dp
 private val FADE = 22.dp
+private val APPLY_BAR = 64.dp
 private const val TILE_RATIO = 9f / 18f

@@ -521,6 +521,8 @@ fun HomeScreen(
                             wallpapers = wallpaperUi,
                             onWallpaper = viewModel::onWallpaperSelected,
                             onWallpaperPhoto = { wallpaperPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                            onWallpaperApply = viewModel::onWallpaperApply,
+                            onWallpaperCancel = viewModel::onWallpaperCancel,
                             wallpaperThumb = viewModel::wallpaperThumbnail,
                             onAdd = { addingElement = true },
                             onLongPress = { actionsFor = it },
@@ -804,6 +806,8 @@ private fun FacesContent(
     wallpapers: WallpaperUi,
     onWallpaper: (WallpaperEntry, Boolean) -> Unit,
     onWallpaperPhoto: () -> Unit,
+    onWallpaperApply: () -> Unit,
+    onWallpaperCancel: () -> Unit,
     wallpaperThumb: suspend (WallpaperEntry, Boolean, Int) -> Bitmap?,
     onAdd: () -> Unit,
     onLongPress: (FacePreset) -> Unit,
@@ -895,7 +899,7 @@ private fun FacesContent(
             label = "tabGrid"
         ) { tab ->
             if (tab == FaceTab.WALLPAPERS) {
-                WallpaperGrid(wallpapers, wallpaperThumb, onWallpaper, onWallpaperPhoto)
+                WallpaperGrid(wallpapers, wallpaperThumb, onWallpaper, onWallpaperPhoto, onWallpaperApply, onWallpaperCancel)
             } else FaceGrid(
                 tab = tab,
                 faces = state.facesOf(tab).filterNot { it.face.category == CustomFaces.ELEMENT_CATEGORY },

@@ -9,5 +9,7 @@ data class ScreensUiState(
     val items: List<ScreenItem> = emptyList(),
     val activeId: Long = -1L,
     val loaded: Boolean = false,
-    val currentKey: String = ""
+    val currentKey: String = "",
+    /** A screen that was just created: its card animates in. */
+    val addedId: Long = -1L
 )

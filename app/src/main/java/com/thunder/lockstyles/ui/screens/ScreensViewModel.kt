@@ -13,7 +13,10 @@ import com.thunder.lockstyles.domain.repository.WallpaperLibraryRepository
 import com.thunder.lockstyles.domain.usecase.PendingEdit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -24,6 +27,7 @@ import org.json.JSONObject
  * Clock / Wallpapers tabs show up here.
  */
 private const val CARD_PIXELS = 720
+private const val ADD_ANIMATION_MS = 380L
 
 class ScreensViewModel(
     private val repository: SavedScreenRepository,
@@ -39,6 +43,9 @@ class ScreensViewModel(
 
     private val faceCache = HashMap<Long, Pair<String, com.thunder.lockstyles.domain.model.ClockFace?>>()
 
+    private val activation = Mutex()
+    private var added = -1L
+
     private var entryCache: List<com.thunder.lockstyles.domain.model.WallpaperEntry>? = null
 
     init {
@@ -47,16 +54,23 @@ class ScreensViewModel(
             active = repository.activeId()
             syncActive()
             publish(loaded = true)
-            // both the light and the dark picture of every screen's wallpaper are decoded ahead, so cards and theme changes are instant
+            // small pictures of every screen's wallpaper (light and dark) are decoded ahead so the cards and a theme change are
+            // instant; the full size pictures (heavy) only for the screen in use, the others when they are swiped to
             val entries = entryCache ?: wallpapers.entries().also { entryCache = it }
             list.map { it.wallKey }.distinct().forEach { key ->
                 entries.firstOrNull { it.key == key }?.let { entry ->
-                    wallpapers.prefetch(entry)
                     wallpapers.thumbnail(entry, true, CARD_PIXELS)
                     wallpapers.thumbnail(entry, false, CARD_PIXELS)
                 }
             }
+            list.firstOrNull { it.id == active }?.let { screen -> entries.firstOrNull { it.key == screen.wallKey }?.let(wallpapers::prefetch) }
         }
+    }
+
+    /** A card was swiped to: its wallpaper is decoded in the background so using it needs no decode. */
+    fun onPageSettled(id: Long) {
+        val screen = list.firstOrNull { it.id == id } ?: return
+        viewModelScope.launch { entryOf(screen.wallKey)?.let(wallpapers::prefetch) }
     }
 
     /** The screen in use takes the live clock and the current wallpaper. With no screens yet, the live one becomes the first. */
@@ -90,7 +104,8 @@ class ScreensViewModel(
             items = list.map { ScreenItem(it, faceOf(it)) },
             activeId = active,
             loaded = loaded,
-            currentKey = wallpapers.currentKey.value
+            currentKey = wallpapers.currentKey.value,
+            addedId = added
         )
     }
 
@@ -100,7 +115,7 @@ class ScreensViewModel(
             .also { faceCache[screen.id] = screen.json to it }
 
     /** Puts a screen on the lock screen and the home screen: its wallpaper first, then its clock and layout. */
-    private suspend fun activate(screen: SavedScreen, dark: Boolean) {
+    private suspend fun activate(screen: SavedScreen, dark: Boolean) = activation.withLock {
         // composing the clock is the heavy part: off the UI thread (this also holds back wallpaper binding)
         withContext(Dispatchers.Default) { bridge.apply(screen.json) }
         entryOf(screen.wallKey)?.let { wallpapers.setWallpaper(it, dark) }
@@ -140,7 +155,11 @@ class ScreensViewModel(
             val copy = source.copy(id = newId(), wallKey = stableKey())
             list += copy
             persist()
+            added = copy.id
             publish()
+            // the new card animates in before the editor takes over
+            delay(ADD_ANIMATION_MS)
+            added = -1L
             onCustomise(copy.id, dark, opened)
         }
     }
@@ -151,8 +170,12 @@ class ScreensViewModel(
         if (index < 0) return
         list.removeAt(index)
         faceCache.remove(id)
+        // when the screen in use is deleted the one that takes its place shows "In use" at once
+        val next = if (id == active) list[index.coerceAtMost(list.lastIndex)] else null
+        if (next != null) active = next.id
+        publish()
         viewModelScope.launch {
-            if (id == active) activate(list[index.coerceAtMost(list.lastIndex)], dark) else persist()
+            if (next != null) activate(next, dark) else persist()
             publish()
         }
     }

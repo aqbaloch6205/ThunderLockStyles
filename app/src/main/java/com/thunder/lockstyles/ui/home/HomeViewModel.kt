@@ -113,8 +113,9 @@ class HomeViewModel(
     val wallpaperUi: StateFlow<WallpaperUi> = combine(
         wallpaperEntries,
         wallpaperLibrary.currentKey,
-        wallpaperLibrary.linkedKeys
-    ) { entries, key, linked -> WallpaperUi(entries, key, linked) }
+        wallpaperLibrary.linkedKeys,
+        wallpaperLibrary.staged
+    ) { entries, key, linked, staged -> WallpaperUi(entries, staged?.key ?: key, linked, staged != null) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, WallpaperUi())
 
     init {
@@ -176,17 +177,32 @@ class HomeViewModel(
     fun takePendingEdit(): Boolean = pendingEdit.take()
 
     fun onTabChange(selected: FaceTab) {
-        if (selected == FaceTab.WALLPAPERS) wallpaperLibrary.refreshKey()
+        if (selected == FaceTab.WALLPAPERS) wallpaperLibrary.refreshKey() else wallpaperLibrary.discardStaged()
         tab.value = selected
     }
 
+    /** Only previews the wallpaper (like the OEM wallpaper pickers); it is set when Apply is tapped. */
     fun onWallpaperSelected(entry: WallpaperEntry, dark: Boolean) {
-        viewModelScope.launch(Dispatchers.Default) { applyWallpaper(entry, dark) }
+        viewModelScope.launch(Dispatchers.Default) {
+            // tapping the wallpaper that is already on brings back the real one
+            if (entry.key == wallpaperLibrary.currentKey.value) wallpaperLibrary.discardStaged() else wallpaperLibrary.stage(entry, dark)
+        }
     }
+
+    fun onWallpaperApply() {
+        viewModelScope.launch(Dispatchers.Default) { applyWallpaper.commit() }
+    }
+
+    fun onWallpaperCancel() = wallpaperLibrary.discardStaged()
 
     /** A wallpaper that has a light and a dark picture follows the system theme. */
     fun onSystemTheme(dark: Boolean) {
         viewModelScope.launch(Dispatchers.Default) {
+            // a wallpaper that is only being previewed follows the theme too
+            wallpaperLibrary.staged.value?.let { entry ->
+                if (entry.lightPath != null && entry.darkPath != null) wallpaperLibrary.stage(entry, dark)
+                return@launch
+            }
             val applied = wallpaperLibrary.appliedDark() ?: return@launch
             if (applied == dark) return@launch
             val key = wallpaperLibrary.currentKey.value
@@ -200,7 +216,7 @@ class HomeViewModel(
         viewModelScope.launch {
             val entry = wallpaperLibrary.addPhoto(uri) ?: return@launch
             wallpaperEntries.value = wallpaperLibrary.entries()
-            applyWallpaper(entry, dark)
+            wallpaperLibrary.stage(entry, dark)
         }
     }
 
@@ -362,6 +378,11 @@ class HomeViewModel(
 
     fun onEditDone() {
         editing.value = null
+    }
+
+    override fun onCleared() {
+        // a wallpaper that was only previewed is not kept when the page is left
+        wallpaperLibrary.discardStaged()
     }
 }
 

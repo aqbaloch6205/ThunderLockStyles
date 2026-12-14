@@ -11,7 +11,15 @@ interface WallpaperLibraryRepository {
     val linkedKeys: StateFlow<Set<String>>
     /** The picture being applied, shown at once while the system wallpaper is still being set in the background. */
     val preview: StateFlow<Bitmap?>
+    /** The wallpaper that is only being previewed (not set on the system yet), null when nothing is staged. */
+    val staged: StateFlow<WallpaperEntry?>
     suspend fun entries(): List<WallpaperEntry>
+    /** Shows a wallpaper in the previews only; the system wallpaper stays as it is until [commitStaged]. */
+    suspend fun stage(entry: WallpaperEntry, dark: Boolean): Boolean
+    /** Sets the previewed wallpaper on the system and returns it (null when nothing was staged). */
+    suspend fun commitStaged(): WallpaperEntry?
+    /** Drops the preview and brings back the real wallpaper. */
+    fun discardStaged()
     suspend fun thumbnail(entry: WallpaperEntry, dark: Boolean, width: Int): Bitmap?
     /** Returns at once: the choice is shown right away and the system wallpaper is set in the background. */
     suspend fun setWallpaper(entry: WallpaperEntry, dark: Boolean): Boolean

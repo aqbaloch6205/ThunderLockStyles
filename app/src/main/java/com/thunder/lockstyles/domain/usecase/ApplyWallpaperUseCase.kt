@@ -25,4 +25,16 @@ class ApplyWallpaperUseCase(
         }
         return true
     }
+
+    /**
+     * Sets the wallpaper that was only previewed. The clock the person is working on stays as it is and is bound to
+     * the new wallpaper (the screen that was made on a wallpaper is not brought back over their edits).
+     */
+    suspend fun commit(): Boolean {
+        val entry = library.commitStaged() ?: return false
+        library.prefetch(entry)
+        val current = settings.settings.first()
+        library.bind(entry.key, WallpaperScreen(current.faceStyle, current.composition))
+        return true
+    }
 }
