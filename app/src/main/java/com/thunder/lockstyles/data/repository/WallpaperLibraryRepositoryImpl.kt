@@ -8,6 +8,7 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import android.util.LruCache
 import androidx.core.content.edit
+import androidx.core.graphics.drawable.toBitmap
 import com.thunder.lockstyles.data.mapper.CompositionJsonMapper
 import com.thunder.lockstyles.domain.model.WallpaperEntry
 import com.thunder.lockstyles.domain.model.WallpaperScreen
@@ -160,6 +161,24 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
         }
     }
 
+    override suspend fun saveCurrent(): WallpaperEntry? = withContext(Dispatchers.IO) {
+        runCatching {
+            val drawable = manager.drawable ?: return@runCatching null
+            val bitmap = drawable.toBitmap()
+            val dir = File(context.filesDir, GALLERY_DIR).apply { mkdirs() }
+            val file = File(dir, "photo_${System.currentTimeMillis()}.jpg")
+            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+            trimPhotos()
+            val entry = WallpaperEntry("gallery:${file.name}", GALLERY_CATEGORY, file.nameWithoutExtension, file.path, null)
+            // it is the current wallpaper from now on (same system wallpaper, so nothing is re-set)
+            synchronized(this@WallpaperLibraryRepositoryImpl) {
+                prefs.edit { putString(CURRENT_KEY, entry.key) }
+                key.value = entry.key
+            }
+            entry
+        }.getOrNull()
+    }
+
     override fun appliedDark(): Boolean? = if (prefs.contains(APPLIED_DARK)) prefs.getBoolean(APPLIED_DARK, false) else null
 
     override suspend fun setWallpaper(entry: WallpaperEntry, dark: Boolean): Boolean {
@@ -244,7 +263,7 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
         const val GALLERY_DIR = "gallery"
         const val GALLERY_CATEGORY = "Gallery"
         const val MAX_PHOTO = 4096
-        const val MAX_PHOTOS = 10
+        const val MAX_PHOTOS = 40
         const val SUPPRESS_MS = 3000L
         val ROOTS = listOf(
             "/product/media/ThunderWallpapers",

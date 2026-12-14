@@ -62,7 +62,7 @@ class ScreensViewModel(
     /** The screen in use takes the live clock and the current wallpaper. With no screens yet, the live one becomes the first. */
     private suspend fun syncActive() {
         val json = withContext(Dispatchers.Default) { bridge.export() } ?: return
-        val key = wallpapers.refreshKey()
+        val key = stableKey()
         val index = list.indexOfFirst { it.id == active }
         if (index >= 0) {
             list[index] = list[index].copy(json = json, wallKey = key)
@@ -72,6 +72,13 @@ class ScreensViewModel(
             active = first.id
         }
         persist()
+    }
+
+    /** A wallpaper set outside the app cannot be brought back by key, so it is kept as a Gallery picture first. */
+    private suspend fun stableKey(): String {
+        val key = wallpapers.refreshKey()
+        if (!key.startsWith("id:")) return key
+        return wallpapers.saveCurrent()?.also { entryCache = null }?.key ?: key
     }
 
     private fun newId(): Long = (list.maxOfOrNull { it.id } ?: 0L) + 1L
@@ -128,11 +135,14 @@ class ScreensViewModel(
     /** A new screen starts as a copy of the one in view, on the same wallpaper, and goes straight to the editor. */
     fun onAdd(from: Long, dark: Boolean, opened: () -> Unit) {
         val source = list.firstOrNull { it.id == from } ?: list.lastOrNull() ?: return
-        val copy = source.copy(id = newId())
-        list += copy
-        persist()
-        publish()
-        onCustomise(copy.id, dark, opened)
+        viewModelScope.launch {
+            // a new screen is made on the wallpaper that is current now (not on the one of the screen in view)
+            val copy = source.copy(id = newId(), wallKey = stableKey())
+            list += copy
+            persist()
+            publish()
+            onCustomise(copy.id, dark, opened)
+        }
     }
 
     fun onDelete(id: Long, dark: Boolean) {

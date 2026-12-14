@@ -17,6 +17,8 @@ interface WallpaperLibraryRepository {
     suspend fun setWallpaper(entry: WallpaperEntry, dark: Boolean): Boolean
     /** Decodes both the light and the dark picture of a wallpaper into the caches so a theme change is instant. */
     fun prefetch(entry: WallpaperEntry)
+    /** Keeps a wallpaper that was set outside the app (key "id:...") as a Gallery picture, so a screen can bring it back. */
+    suspend fun saveCurrent(): WallpaperEntry?
     /** Whether the wallpaper that was applied last was the dark picture (null when never applied from this app). */
     fun appliedDark(): Boolean?
     fun refreshKey(): String
