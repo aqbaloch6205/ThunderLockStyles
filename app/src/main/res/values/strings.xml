@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Thunder Lock Styles</string>
-    <string name="xposed_description">Animated morphing clock faces for your lockscreen</string>
+    <string name="app_description">Animated morphing lockscreen clock styles for Thunder ROM. Based on XMorphClock by DrDisagree.</string>
     <string name="tab_status">Status</string>
     <string name="tab_settings">Settings</string>
     <string name="module_active">Active</string>
@@ -46,7 +46,7 @@
     <string name="not_detected">Not detected</string>
     <string name="unsupported">Unsupported</string>
     <string name="missing">Missing</string>
-    <string name="status_framework">Xposed framework</string>
+    <string name="status_framework">Thunder ROM engine</string>
     <string name="status_scope">Scope</string>
     <string name="status_scope_ok">SystemUI</string>
     <string name="status_scope_missing">SystemUI not in scope</string>
@@ -59,16 +59,16 @@
     <string name="status_updated">Updated</string>
     <string name="status_no_report_summary">Restart SystemUI to load the module</string>
     <string name="requirement_root">Root access</string>
-    <string name="requirement_framework">Xposed framework</string>
+    <string name="requirement_framework">Thunder ROM engine</string>
     <string name="requirement_scope">SystemUI scope</string>
     <string name="notification_header">Thunder · now</string>
     <string name="notification_checking">Checking…</string>
     <string name="notification_root_ok">Granted</string>
     <string name="notification_root_missing">Grant root access, then restart the app</string>
     <string name="notification_framework_ok">%1$s %2$s · API %3$d</string>
-    <string name="notification_framework_missing">Enable Thunder Lock Styles in LSPosed or Vector</string>
+    <string name="notification_framework_missing">Thunder Lock Engine is not in the ROM</string>
     <string name="notification_scope_ok">System UI is hooked</string>
-    <string name="notification_scope_missing">Add System UI to the module scope</string>
+    <string name="notification_scope_missing">Thunder Lock Engine is not reporting from System UI</string>
     <string name="notification_restart">Required to load the new clock</string>
     <string name="action_restart_app">Restart app</string>
     <string name="action_restart">Restart</string>
@@ -167,7 +167,7 @@
     <string name="theme_dark">Dark</string>
     <string name="ui_glass_title">Glass interface</string>
     <string name="ui_glass_summary">Translucent liquid glass look</string>
-    <string name="about_developer">Developer</string>
+    <string name="about_developer">Original developer</string>
     <string name="about_developer_name">DrDisagree</string>
     <string name="developer_url" translatable="false">https://github.com/Mahmud0808</string>
     <string name="source_url" translatable="false">https://github.com/Mahmud0808/XMorphClock</string>
@@ -262,9 +262,9 @@
     <string name="report_section_errors">Errors</string>
     <string name="report_section_log">Recent log</string>
     <string name="diag_ok">No problems detected</string>
-    <string name="diag_no_framework">Xposed framework service not connected to the app; module may be disabled</string>
+    <string name="diag_no_framework">Thunder ROM engine not detected; the ROM may be missing the Thunder Lock Engine dex</string>
     <string name="diag_not_scoped">SystemUI is not in the module scope</string>
-    <string name="diag_no_report">No reply from SystemUI: module not loaded there; enable it, scope SystemUI, restart SystemUI</string>
+    <string name="diag_no_report">No reply from SystemUI: Thunder Lock Engine is not loaded there; check that the ROM has the engine dex and its smali hooks, then restart SystemUI</string>
     <string name="diag_stale">SystemUI runs an older module build (%1$s, current %2$s); restart SystemUI</string>
     <string name="diag_disabled">Custom clock is turned off in settings</string>
     <string name="diag_no_adapter">No clock adapter matches this SystemUI build; see Probes</string>
@@ -407,7 +407,7 @@
     <string name="depth_model_downloading">Downloading</string>
     <string name="depth_model_missing">Not downloaded</string>
     <string name="depth_model_unavailable">Needs Play services</string>
-    <string name="about_source">Source code</string>
+    <string name="about_source">Original source</string>
     <string name="layer_image">Image</string>
     <string name="layer_app_widget">App widget</string>
     <string name="layer_smartspace">Smartspacer</string>
@@ -517,7 +517,7 @@
     <string name="transfer_failed_title">Something went wrong</string>
     <string name="transfer_save_failed">Could not save the file.</string>
     <string name="transfer_read_failed">Could not read the file.</string>
-    <string name="transfer_not_preset_file">This is not an Thunder Lock Styles presets file.</string>
+    <string name="transfer_not_preset_file">This is not a Thunder Lock Styles / XMorph Clock presets file.</string>
     <string name="transfer_unsupported">This file needs a newer version of the app.</string>
     <string name="transfer_damaged">This file is damaged or was changed.</string>
     <string name="save_preset_title">Save as preset</string>
@@ -525,7 +525,7 @@
     <string name="save_preset_hint">Preset name</string>
     <string name="action_about">About</string>
     <string name="action_more">More options</string>
-    <string name="about_support">Buy me a coffee</string>
+    <string name="about_support">Support the author</string>
     <string name="support_url" translatable="false">https://buymeacoffee.com/drdisagree</string>
     <string name="menu_save_preset">Save as preset</string>
     <string name="menu_update_preset">Update preset</string>
@@ -540,10 +540,10 @@
     <string name="mine_empty_title">Nothing saved yet</string>
     <string name="mine_empty">Save your lockscreen from the ⋮ menu to reuse it anytime</string>
     <string name="about_tagline">Animated, morphing lockscreen clocks you build yourself.</string>
-    <string name="about_source_hint">Read it on GitHub</string>
-    <string name="about_support_hint">Support development</string>
+    <string name="about_source_hint">XMorphClock on GitHub</string>
+    <string name="about_support_hint">Buy DrDisagree a coffee</string>
     <string name="about_licenses_hint">Open source notices</string>
-    <string name="about_footer">Free and open source · GPL-3.0</string>
+    <string name="about_footer">Thunder Lock Styles · GPL-3.0 · Port of XMorphClock by DrDisagree</string>
     <string name="choose_font">Choose font</string>
     <string name="fonts_yours">Your fonts</string>
     <string name="fonts_builtin">Built-in</string>
@@ -705,4 +705,5 @@
     <string name="group_name">Group</string>
     <string name="label_group">Group</string>
     <string name="action_add_items">Add items</string>
+    <string name="about_credit">Thunder Lock Styles is a port of XMorphClock by DrDisagree (Mahmud0808). The clock engine, faces, editor and UI design are the original author\'s work, used under GPL-3.0.</string>
 </resources>

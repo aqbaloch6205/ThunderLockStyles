@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.drdisagree.xmorphclock"
+    namespace = "com.thunder.lockstyles"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -20,8 +20,8 @@ android {
         applicationId = "com.thunder.lockstyles"
         minSdk = 31
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.0.7"
+        versionCode = 1
+        versionName = "1.0.0"
     }
 
     val keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -89,7 +89,7 @@ androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->
             if (output is VariantOutputImpl) {
-                output.outputFileName = "ThunderLockStyles ${android.defaultConfig.versionName}.apk"
+                output.outputFileName = "Thunder Lock Styles ${android.defaultConfig.versionName}.apk"
             }
         }
     }
@@ -123,11 +123,9 @@ dependencies {
     implementation(libs.superlyric.api)
     implementation(libs.kyant.backdrop)
     implementation(libs.kyant.shapes)
-    implementation(libs.libxposed.service)
-    implementation(libs.androidx.work.runtime)
+        implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.health.connect)
     implementation(libs.mlkit.subject.segmentation)
-    compileOnly(libs.libxposed.api)
     testImplementation(libs.junit)
     testImplementation(libs.json)
     debugImplementation(libs.androidx.compose.ui.tooling)

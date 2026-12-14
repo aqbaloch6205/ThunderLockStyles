@@ -1,0 +1,32 @@
+package com.thunder.lockstyles.ui.home
+
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.thunder.lockstyles.di.AppContainer
+
+fun homeViewModelFactory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+    initializer {
+        HomeViewModel(
+            observeFaces = container.observeFaces,
+            observeSettings = container.observeSettings,
+            observeModuleStatus = container.observeModuleStatus,
+            observeLiveWallpaper = container.observeLiveWallpaper,
+            observeAppliedFace = container.observeAppliedFace,
+            composePresetPreviews = container.composePresetPreviews,
+            updateComposition = container.updateComposition,
+            createFace = container.createFace,
+            deletePreset = container.deletePreset,
+            duplicatePreset = container.duplicatePreset,
+            importImage = container.importImage,
+            applyClockPreset = container.applyClockPreset,
+            saveStylePreset = container.saveStylePreset,
+            updateStylePreset = container.updateStylePreset,
+            observeStyleStatus = container.observeStyleStatus,
+            loadAppWidgets = container.loadAppWidgets,
+            isSmartspacerInstalled = container.isSmartspacerInstalled,
+            setUpAppWidget = container.setUpAppWidget,
+            loadAppWidgetPreview = container.loadAppWidgetPreview
+        )
+    }
+}

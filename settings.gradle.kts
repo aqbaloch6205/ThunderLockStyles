@@ -25,5 +25,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "XMorph Clock"
+rootProject.name = "ThunderLockStyles"
 include(":app")
