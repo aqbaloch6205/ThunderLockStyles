@@ -52,10 +52,13 @@
             android:exported="true"
             android:theme="@style/Theme.ThunderLockStyles"
             android:windowSoftInputMode="adjustResize">
+            <!-- no LAUNCHER category: this is the clock editor of Thunder Styles (Lock screen), opened with
+                 startActivityForResult(com.thunder.lockstyles.action.EDIT). RESULT_OK = take the edited screen
+                 (content://com.thunder.lockstyles.screens export).
+                 adb shell am start -a com.thunder.lockstyles.action.EDIT -p com.thunder.lockstyles -->
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="com.thunder.lockstyles.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 
@@ -89,6 +92,10 @@
                 <action android:name="com.thunder.lock.action.HOOK_REPORT" />
             </intent-filter>
         </receiver>
+        <provider
+            android:name=".data.source.ScreensProvider"
+            android:authorities="com.thunder.lockstyles.screens"
+            android:exported="true" />
         <provider
             android:name=".data.source.FrameProvider"
             android:authorities="com.thunder.lock.frame"

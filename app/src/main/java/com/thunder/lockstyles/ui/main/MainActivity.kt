@@ -42,6 +42,8 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
         )
         window.isNavigationBarContrastEnforced = false
+        // opened by Thunder Styles for a result: leaving the editor hands the edited screen back
+        setResult(RESULT_OK)
         holdSplash()
         setContent {
             val wallpaper by appViewModel.wallpaper.collectAsStateWithLifecycle()

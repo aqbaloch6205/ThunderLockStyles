@@ -43,7 +43,7 @@ private val SLIDE_DISTANCE = 30.dp
 
 @Composable
 fun AppNavigation(container: AppContainer, wallpaper: ImageBitmap?, depth: DepthLayer?, geometry: ClockGeometry, faceData: FaceData, sampleFaceData: FaceData) {
-    val backStack = rememberNavBackStack(if (container.isOnboardingDone) HomeRoute else OnboardingRoute)
+    val backStack = rememberNavBackStack(HomeRoute) // system app: no root / framework / scope setup, the engine is part of the ROM
 
     fun reset(route: NavKey) {
         backStack.clear()

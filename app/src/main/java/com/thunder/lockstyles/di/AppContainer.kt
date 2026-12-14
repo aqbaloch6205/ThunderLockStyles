@@ -197,6 +197,7 @@ class AppContainer(context: Context) {
     val saveReport = SaveReportUseCase(statusRepository, depthRepository)
     private val applyComposition = ApplyCompositionUseCase(settingsRepository, faceRepository, faceDataRepository, appWidgetRepository)
     val updateComposition = UpdateCompositionUseCase(settingsRepository, applyComposition)
+    val screenBridge = com.thunder.lockstyles.data.source.ScreenBridge(settingsRepository, faceRepository, applyComposition)
     val syncAppliedFace = SyncAppliedFaceUseCase(applyComposition)
     val createFace = CreateFaceUseCase(faceRepository)
     val deleteFace = DeleteFaceUseCase(faceRepository, settingsRepository, updateComposition, imageRepository)

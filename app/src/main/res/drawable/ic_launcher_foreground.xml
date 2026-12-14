@@ -3,15 +3,26 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-  <group android:scaleX="0.94"
-      android:scaleY="0.94"
-      android:translateX="3.24"
-      android:translateY="3.24">
+    <!-- back card, tilted -->
+    <group android:rotation="-12" android:pivotX="44" android:pivotY="54">
+        <path
+            android:fillColor="#66FFFFFF"
+            android:pathData="M34,27 L54,27 A8,8 0 0 1 62,35 L62,73 A8,8 0 0 1 54,81 L34,81 A8,8 0 0 1 26,73 L26,35 A8,8 0 0 1 34,27 Z" />
+    </group>
+    <!-- front card -->
     <path
-        android:pathData="M44,32L45.5,30.5L62.5,30.5L64,32L62.5,33.5L45.5,33.5ZM42.5,33.5L44.5,35.5L44.5,49L42.5,51L40.5,49L40.5,35.5ZM65.5,33.5L67.5,35.5L67.5,49L65.5,51L63.5,49L63.5,35.5ZM44,52.5L46.5,50L61.5,50L64,52.5L61.5,55L46.5,55ZM42.5,54L45.75,57.25L45.75,68.25L42.5,71.5L39.25,68.25L39.25,57.25ZM65.5,54L68.75,57.25L68.75,68.25L65.5,71.5L62.25,68.25L62.25,57.25Z"
-        android:fillColor="#F2F2F2"/>
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M52,26 L72,26 A8,8 0 0 1 80,34 L80,74 A8,8 0 0 1 72,82 L52,82 A8,8 0 0 1 44,74 L44,34 A8,8 0 0 1 52,26 Z" />
+    <!-- sun -->
     <path
-        android:pathData="M44,73L48,69L60,69L64,73L60,77L48,77Z"
-        android:fillColor="#FF3B30"/>
-  </group>
+        android:fillColor="#FFFFB347"
+        android:pathData="M66,40 m-4.5,0 a4.5,4.5 0 1 0 9,0 a4.5,4.5 0 1 0 -9,0" />
+    <!-- far hill -->
+    <path
+        android:fillColor="#FF9D7BFF"
+        android:pathData="M44,66 L54,56 L62,63 L68,58 L80,68 L80,74 A8,8 0 0 1 72,82 L52,82 A8,8 0 0 1 44,74 Z" />
+    <!-- near hill -->
+    <path
+        android:fillColor="#FF5B7CFF"
+        android:pathData="M44,72 L56,63 L66,70 L74,65 L80,70 L80,74 A8,8 0 0 1 72,82 L52,82 A8,8 0 0 1 44,74 Z" />
 </vector>
