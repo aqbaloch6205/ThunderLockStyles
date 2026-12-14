@@ -185,6 +185,14 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
 
     override suspend fun setWallpaper(entry: WallpaperEntry, dark: Boolean): Boolean {
         val path = entry.path(dark) ?: return false
+        // the same picture is already on (or being set): setting it again only makes the system rebuild its theme colours,
+        // restart SystemUI's wallpaper, rebind the launcher and relaunch the apps, which is the lag
+        val unchanged = synchronized(this) {
+            prefs.getString(CURRENT_KEY, null) == entry.key &&
+                prefs.contains(APPLIED_DARK) && prefs.getBoolean(APPLIED_DARK, false) == dark &&
+                (applyJob?.isActive == true || prefs.getInt(LAST_ID, Int.MIN_VALUE) == wallpaperId())
+        }
+        if (unchanged) return true
         // the choice shows at once; the slow part (decode and set) runs in the background, the newest choice wins
         synchronized(this) {
             prefs.edit {

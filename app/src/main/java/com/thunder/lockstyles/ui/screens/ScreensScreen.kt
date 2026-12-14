@@ -190,7 +190,7 @@ private fun ScreenCard(item: ScreenItem, active: Boolean, currentKey: String, da
     val outer = LocalWallpaper.current
     val key = item.screen.wallKey
     // the screen in use always shows the live wallpaper; `outer` is a key so the card updates when it finishes loading
-    val live = active || key == currentKey
+    val live = active
     val wallpaper by produceState<ImageBitmap?>(null, key, currentKey, dark, live, outer) {
         value = (if (live) outer else null) ?: viewModel.wallpaper(key, dark, CARD_PIXELS)?.asImageBitmap() ?: value
     }
