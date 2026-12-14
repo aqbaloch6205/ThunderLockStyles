@@ -45,7 +45,7 @@ jobs:
           code=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "tag=v${name#v}" >> "$GITHUB_OUTPUT"
-          echo "title=XMorph Clock ${name#v}" >> "$GITHUB_OUTPUT"
+          echo "title=Thunder Lock Styles ${name#v}" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "Version: $name ($code)"
 
@@ -61,7 +61,6 @@ jobs:
 
       - name: Write sign info
         id: sign
-        if: github.repository == 'Mahmud0808/XMorphClock'
         run: |
           if [ ! -z "${{ secrets.KEYSTORE }}" ]; then
             echo storePassword='${{ secrets.KEYSTORE_PASSWORD }}' >> keystore.properties
@@ -78,14 +77,14 @@ jobs:
       - name: Upload Release APK
         uses: actions/upload-artifact@v7
         with:
-          name: "XMorphClock Release APK"
+          name: "ThunderLockStyles Release APK"
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Prepare release asset
         if: inputs.attach_to_release && steps.sign.outputs.signed == 'true'
         run: |
-          cp "app/build/outputs/apk/release/XMorphClock ${{ steps.version.outputs.name }}.apk" "XMorphClock.${{ steps.version.outputs.tag }}.apk"
+          cp "app/build/outputs/apk/release/ThunderLockStyles ${{ steps.version.outputs.name }}.apk" "ThunderLockStyles.${{ steps.version.outputs.tag }}.apk"
 
       - name: Attach APK to draft release
         if: inputs.attach_to_release && steps.sign.outputs.signed == 'true'
@@ -95,5 +94,5 @@ jobs:
           name: ${{ steps.version.outputs.title }}
           target_commitish: ${{ inputs.ref }}
           draft: true
-          files: XMorphClock.${{ steps.version.outputs.tag }}.apk
+          files: ThunderLockStyles.${{ steps.version.outputs.tag }}.apk
           fail_on_unmatched_files: true
