@@ -7,6 +7,7 @@ import com.thunder.lockstyles.domain.model.ComposedFaces
 import com.thunder.lockstyles.domain.model.Composition
 import com.thunder.lockstyles.domain.repository.FaceRepository
 import com.thunder.lockstyles.domain.repository.SettingsRepository
+import com.thunder.lockstyles.domain.repository.WallpaperLibraryRepository
 import com.thunder.lockstyles.domain.usecase.ApplyCompositionUseCase
 import kotlinx.coroutines.flow.first
 import org.json.JSONObject
@@ -23,7 +24,8 @@ import org.json.JSONObject
 class ScreenBridge(
     private val settings: SettingsRepository,
     private val faces: FaceRepository,
-    private val applyComposition: ApplyCompositionUseCase
+    private val applyComposition: ApplyCompositionUseCase,
+    private val wallpapers: WallpaperLibraryRepository? = null
 ) {
 
     suspend fun export(): String? {
@@ -43,6 +45,7 @@ class ScreenBridge(
     }
 
     suspend fun apply(screen: String?) {
+        wallpapers?.suppressBinding()
         val root = try {
             JSONObject(screen ?: return)
         } catch (_: Exception) {

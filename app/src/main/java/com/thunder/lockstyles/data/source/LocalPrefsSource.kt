@@ -31,7 +31,7 @@ class LocalPrefsSource(context: Context) {
                 ?: ThemeMode.SYSTEM,
             uiStyle = prefs.getString(PrefKeys.UI_STYLE, null)
                 ?.let { name -> UiStyle.entries.firstOrNull { it.name == name } }
-                ?: UiStyle.EXPRESSIVE,
+                ?: UiStyle.GLASS,
             composition = CompositionJsonMapper.fromJson(prefs.getString(PrefKeys.COMPOSITION, null))
         )
 

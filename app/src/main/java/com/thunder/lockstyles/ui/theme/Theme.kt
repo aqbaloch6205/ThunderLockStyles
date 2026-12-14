@@ -17,7 +17,7 @@ import com.thunder.lockstyles.domain.model.UiStyle
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ThunderLockStylesTheme(dark: Boolean = isSystemInDarkTheme(), style: UiStyle = UiStyle.EXPRESSIVE, content: @Composable () -> Unit) {
+fun ThunderLockStylesTheme(dark: Boolean = isSystemInDarkTheme(), style: UiStyle = UiStyle.GLASS, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val dynamic = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     val expressive = style == UiStyle.EXPRESSIVE

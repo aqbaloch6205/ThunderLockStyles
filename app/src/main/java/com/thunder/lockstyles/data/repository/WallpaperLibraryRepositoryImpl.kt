@@ -1,0 +1,214 @@
+package com.thunder.lockstyles.data.repository
+
+import android.app.WallpaperManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.util.LruCache
+import androidx.core.content.edit
+import com.thunder.lockstyles.data.mapper.CompositionJsonMapper
+import com.thunder.lockstyles.domain.model.WallpaperEntry
+import com.thunder.lockstyles.domain.model.WallpaperScreen
+import com.thunder.lockstyles.domain.repository.WallpaperLibraryRepository
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+/**
+ * Wallpapers of the Thunder ROM (/product/media/ThunderWallpapers/<Category>/<n>/Thunder_<n>_Light|Dark.webp)
+ * and the lock screen ("screen") that belongs to each one. A screen is bound to the wallpaper that was current
+ * when it was made or edited, and comes back whenever that wallpaper is applied again.
+ */
+class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLibraryRepository {
+
+    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val manager get() = WallpaperManager.getInstance(context)
+    private val thumbs = object : LruCache<String, Bitmap>(THUMB_CACHE) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+    }
+
+    private val key = MutableStateFlow(resolveKey())
+    private val linked = MutableStateFlow(linkedKeysNow())
+
+    override val currentKey: StateFlow<String> = key
+    override val linkedKeys: StateFlow<Set<String>> = linked
+
+    override suspend fun entries(): List<WallpaperEntry> = withContext(Dispatchers.IO) {
+        // same folders and order as Thunder Styles (WallRepo): the ROM, then the dev folders
+        val found = LinkedHashMap<String, WallpaperEntry>()
+        for (root in ROOTS) {
+            val categories = File(root).listFiles { f -> f.isDirectory && !f.name.equals("Preview", ignoreCase = true) } ?: continue
+            for (category in categories) {
+                val designs = category.listFiles { f -> f.isDirectory } ?: continue
+                for (dir in designs) {
+                    val files = dir.listFiles() ?: continue
+                    val light = files.firstOrNull { it.isPicture() && it.nameWithoutExtension.endsWith("_Light", ignoreCase = true) }
+                    val dark = files.firstOrNull { it.isPicture() && it.nameWithoutExtension.endsWith("_Dark", ignoreCase = true) }
+                    if (light == null && dark == null) continue
+                    val key = "rom:${category.name}/${dir.name}"
+                    if (!found.containsKey(key)) found[key] = WallpaperEntry(key, category.name, dir.name, light?.path, dark?.path)
+                }
+            }
+        }
+        val rank = ORDER.keys.toList()
+        val library = found.values.sortedWith(
+            compareBy<WallpaperEntry>(
+                { rank.indexOf(it.category).let { i -> if (i < 0) Int.MAX_VALUE else i } },
+                { it.category },
+                { ORDER[it.category]?.indexOf(it.name)?.let { i -> if (i < 0) Int.MAX_VALUE else i } ?: Int.MAX_VALUE },
+                { it.name }
+            )
+        )
+        photos() + library
+    }
+
+    private fun File.isPicture(): Boolean = isFile && extension.lowercase() in IMAGE_EXT
+
+    private fun photos(): List<WallpaperEntry> =
+        File(context.filesDir, GALLERY_DIR).listFiles { f -> f.isPicture() }
+            ?.sortedByDescending { it.lastModified() }
+            ?.map { WallpaperEntry("gallery:${it.name}", GALLERY_CATEGORY, it.nameWithoutExtension, it.path, null) }
+            .orEmpty()
+
+    /** Copies the picked photo into the app (EXIF rotation applied, huge photos scaled to 4096 px), like Styles does. */
+    override suspend fun addPhoto(uri: Uri): WallpaperEntry? = withContext(Dispatchers.IO) {
+        runCatching {
+            val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                val longest = maxOf(info.size.width, info.size.height)
+                if (longest > MAX_PHOTO) {
+                    val scale = MAX_PHOTO.toFloat() / longest
+                    decoder.setTargetSize((info.size.width * scale).toInt(), (info.size.height * scale).toInt())
+                }
+            }
+            val dir = File(context.filesDir, GALLERY_DIR).apply { mkdirs() }
+            val file = File(dir, "photo_${System.currentTimeMillis()}.jpg")
+            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+            bitmap.recycle()
+            trimPhotos()
+            WallpaperEntry("gallery:${file.name}", GALLERY_CATEGORY, file.nameWithoutExtension, file.path, null)
+        }.getOrNull()
+    }
+
+    /** Only the latest photos are kept; the screens that were made on the removed ones go with them. */
+    private fun trimPhotos() {
+        val all = File(context.filesDir, GALLERY_DIR).listFiles { f -> f.isPicture() }?.sortedByDescending { it.lastModified() } ?: return
+        all.drop(MAX_PHOTOS).forEach { file ->
+            file.delete()
+            thumbs.snapshot().keys.filter { it.startsWith(file.path) }.forEach { thumbs.remove(it) }
+            prefs.edit { remove(LINK + "gallery:${file.name}") }
+        }
+        linked.value = linkedKeysNow()
+    }
+
+    @Volatile
+    private var suppressedUntil = 0L
+
+    override fun suppressBinding() {
+        suppressedUntil = System.currentTimeMillis() + SUPPRESS_MS
+    }
+
+    override fun bindingSuppressed(): Boolean = System.currentTimeMillis() < suppressedUntil
+
+    override suspend fun thumbnail(entry: WallpaperEntry, dark: Boolean, width: Int): Bitmap? = withContext(Dispatchers.IO) {
+        val path = entry.path(dark) ?: return@withContext null
+        val id = "$path@$width"
+        thumbs.get(id)?.let { return@withContext it }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(path, bounds)
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= width) sample *= 2
+        val bitmap = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
+        bitmap?.also { thumbs.put(id, it) }
+    }
+
+    override suspend fun setWallpaper(entry: WallpaperEntry, dark: Boolean): Boolean = withContext(Dispatchers.IO) {
+        val path = entry.path(dark) ?: return@withContext false
+        val bitmap = BitmapFactory.decodeFile(path) ?: return@withContext false
+        runCatching {
+            val id = manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
+            synchronized(this@WallpaperLibraryRepositoryImpl) {
+                prefs.edit {
+                    putString(CURRENT_KEY, entry.key)
+                    putInt(LAST_ID, if (id > 0) id else wallpaperId())
+                }
+                key.value = entry.key
+            }
+        }.isSuccess
+    }
+
+    @Synchronized
+    override fun refreshKey(): String = resolveKey().also { key.value = it }
+
+    override fun screenOf(key: String): WallpaperScreen? {
+        val json = prefs.getString(LINK + key, null) ?: return null
+        return runCatching {
+            val obj = JSONObject(json)
+            WallpaperScreen(obj.getInt("style"), CompositionJsonMapper.fromJson(obj.getString("composition")))
+        }.getOrNull()
+    }
+
+    override fun bind(key: String, screen: WallpaperScreen) {
+        val json = JSONObject()
+            .put("style", screen.style)
+            .put("composition", CompositionJsonMapper.toJson(screen.composition))
+            .toString()
+        if (prefs.getString(LINK + key, null) == json) return
+        prefs.edit { putString(LINK + key, json) }
+        linked.value = linkedKeysNow()
+    }
+
+    private fun linkedKeysNow(): Set<String> =
+        prefs.all.keys.filter { it.startsWith(LINK) }.mapTo(HashSet()) { it.removePrefix(LINK) }
+
+    private fun wallpaperId(): Int {
+        val lock = runCatching { manager.getWallpaperId(WallpaperManager.FLAG_LOCK) }.getOrDefault(-1)
+        return if (lock > 0) lock else runCatching { manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM) }.getOrDefault(-1)
+    }
+
+    @Synchronized
+    private fun resolveKey(): String {
+        val id = wallpaperId()
+        val stored = prefs.getString(CURRENT_KEY, null)
+        if (stored != null && prefs.getInt(LAST_ID, Int.MIN_VALUE) == id) return stored
+        val fresh = "id:$id"
+        prefs.edit {
+            prefs.all.keys.filter { it.startsWith(LINK + "id:") }.forEach { remove(it) }
+            putString(CURRENT_KEY, fresh)
+            putInt(LAST_ID, id)
+        }
+        return fresh
+    }
+
+    private companion object {
+        const val GALLERY_DIR = "gallery"
+        const val GALLERY_CATEGORY = "Gallery"
+        const val MAX_PHOTO = 4096
+        const val MAX_PHOTOS = 10
+        const val SUPPRESS_MS = 3000L
+        val ROOTS = listOf(
+            "/product/media/ThunderWallpapers",
+            "/storage/emulated/0/Android/media/com.thunder.lockstyles/ThunderWallpapers",
+            "/storage/emulated/0/Android/media/com.thunder.styles/ThunderWallpapers"
+        )
+        val ORDER: Map<String, List<String>> = linkedMapOf(
+            "Signature" to listOf("Orbit", "Prism", "Capsule"),
+            "Aviation" to listOf("JF17", "JF17_Formation"),
+            "Abstract" to listOf("Flow", "Dunes", "Contour"),
+            "Trend_2027" to listOf("LiquidGlass", "Expressive", "DotMatrix", "Aura"),
+            "Gaming" to listOf("HUD", "DropZone", "Airdrop"),
+            "Dialogues" to listOf("Lag", "Ekgame", "Ping", "Noob", "Chappal", "Battery")
+        )
+        const val PREFS = "wallpaper_screens"
+        const val CURRENT_KEY = "current_key"
+        const val LAST_ID = "last_id"
+        const val LINK = "link_"
+        const val THUMB_CACHE = 24 * 1024 * 1024
+        val IMAGE_EXT = setOf("webp", "jpg", "jpeg", "png")
+    }
+}

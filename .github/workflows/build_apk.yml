@@ -17,25 +17,37 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Write sign info
-        id: sign
-        run: |
-          if [ ! -z "${{ secrets.KEYSTORE }}" ]; then
-            echo storePassword='${{ secrets.KEYSTORE_PASSWORD }}' >> keystore.properties
-            echo keyAlias='${{ secrets.KEY_ALIAS }}' >> keystore.properties
-            echo keyPassword='${{ secrets.KEY_PASSWORD }}' >> keystore.properties
-            echo storeFile='${{ github.workspace }}/key.jks' >> keystore.properties
-            echo ${{ secrets.KEYSTORE }} | base64 --decode > ${{ github.workspace }}/key.jks
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Build release APK (signed with your key when the secrets exist, else debug-signed)
+      - name: Build
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleRelease --stacktrace
 
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/*.apk out/ThunderLockStyles-debugsigned.apk
+          ls -l out
+
+      # Optional: repo secrets PLATFORM_PK8_B64 / PLATFORM_X509_B64 (same ones as Thunder Styles)
+      - name: Sign with platform key (only if secrets exist)
+        env:
+          PK8: ${{ secrets.PLATFORM_PK8_B64 }}
+          PEM: ${{ secrets.PLATFORM_X509_B64 }}
+        run: |
+          if [ -n "$PK8" ] && [ -n "$PEM" ]; then
+            echo "$PK8" | base64 -d > platform.pk8
+            echo "$PEM" | base64 -d > platform.x509.pem
+            bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            "$bt/zipalign" -f -p 4 out/ThunderLockStyles-debugsigned.apk out/aligned.apk
+            "$bt/apksigner" sign --key platform.pk8 --cert platform.x509.pem --out out/ThunderLockStyles.apk out/aligned.apk
+            rm -f out/aligned.apk platform.pk8 platform.x509.pem
+          else
+            echo "no platform key secrets: only the debug-signed APK is produced"
+          fi
+          ls -l out
+
       - uses: actions/upload-artifact@v4
         with:
-          name: thunder-lock-styles-apk
-          path: app/build/outputs/apk/release/*.apk
+          name: ThunderLockStyles-apk
+          path: out/*.apk
           if-no-files-found: error

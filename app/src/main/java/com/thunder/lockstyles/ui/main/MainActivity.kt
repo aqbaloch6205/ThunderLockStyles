@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
                 window.isNavigationBarContrastEnforced = false
             }
             ThunderLockStylesTheme(dark, uiStyle) {
-                AppNavigation(container, wallpaper, depth, geometry ?: screenGeometry(), faceData, sampleFaceData)
+                AppNavigation(container, wallpaper, depth, geometry ?: screenGeometry(), faceData, sampleFaceData, openScreens = intent?.action == "com.thunder.lockstyles.action.SCREENS")
             }
         }
     }

@@ -8,6 +8,7 @@
 
     <uses-permission android:name="${applicationId}.permission.APP_WIDGETS" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -58,6 +59,12 @@
                  adb shell am start -a com.thunder.lockstyles.action.EDIT -p com.thunder.lockstyles -->
             <intent-filter>
                 <action android:name="com.thunder.lockstyles.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- opens the Screens page (the Lock screen tile of Thunder Styles):
+                 adb shell am start -a com.thunder.lockstyles.action.SCREENS -p com.thunder.lockstyles -->
+            <intent-filter>
+                <action android:name="com.thunder.lockstyles.action.SCREENS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>

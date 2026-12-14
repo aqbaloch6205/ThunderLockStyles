@@ -32,6 +32,14 @@ import com.thunder.lockstyles.data.source.MyFacesSource
 import com.thunder.lockstyles.data.source.PermissionGranter
 import com.thunder.lockstyles.data.source.ReportFileSource
 import com.thunder.lockstyles.data.source.WallpaperSource
+import com.thunder.lockstyles.data.repository.WallpaperLibraryRepositoryImpl
+import com.thunder.lockstyles.domain.repository.WallpaperLibraryRepository
+import com.thunder.lockstyles.domain.usecase.ApplyWallpaperUseCase
+import com.thunder.lockstyles.domain.usecase.BindScreenToWallpaperUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import com.thunder.lockstyles.data.source.RemoteLinkSource
 import com.thunder.lockstyles.data.source.calendar.CalendarStore
 import com.thunder.lockstyles.data.source.depth.DepthStore
@@ -197,7 +205,17 @@ class AppContainer(context: Context) {
     val saveReport = SaveReportUseCase(statusRepository, depthRepository)
     private val applyComposition = ApplyCompositionUseCase(settingsRepository, faceRepository, faceDataRepository, appWidgetRepository)
     val updateComposition = UpdateCompositionUseCase(settingsRepository, applyComposition)
-    val screenBridge = com.thunder.lockstyles.data.source.ScreenBridge(settingsRepository, faceRepository, applyComposition)
+    val wallpaperLibrary: WallpaperLibraryRepository = WallpaperLibraryRepositoryImpl(context)
+    val applyWallpaper = ApplyWallpaperUseCase(wallpaperLibrary, settingsRepository, applyComposition)
+    private val bindScreenToWallpaper = BindScreenToWallpaperUseCase(settingsRepository, wallpaperLibrary)
+    private val containerScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    init {
+        containerScope.launch { bindScreenToWallpaper() }
+    }
+    val savedScreens: com.thunder.lockstyles.domain.repository.SavedScreenRepository = com.thunder.lockstyles.data.repository.SavedScreenRepositoryImpl(context)
+    val pendingEdit = com.thunder.lockstyles.domain.usecase.PendingEdit()
+    val screenBridge = com.thunder.lockstyles.data.source.ScreenBridge(settingsRepository, faceRepository, applyComposition, wallpaperLibrary)
     val syncAppliedFace = SyncAppliedFaceUseCase(applyComposition)
     val createFace = CreateFaceUseCase(faceRepository)
     val deleteFace = DeleteFaceUseCase(faceRepository, settingsRepository, updateComposition, imageRepository)

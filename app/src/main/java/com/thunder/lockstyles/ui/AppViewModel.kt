@@ -50,7 +50,7 @@ class AppViewModel(
 
     val uiStyle: StateFlow<UiStyle> = observeSettings()
         .map { it.uiStyle }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, UiStyle.EXPRESSIVE)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UiStyle.GLASS)
 
 
     val wallpaper: StateFlow<ImageBitmap?> = observeWallpaper()

@@ -31,9 +31,9 @@ data class HomeUiState(
     }
 
     fun facesOf(tab: FaceTab): List<FacePreset> = when (tab) {
-        FaceTab.CLOCK -> library(FaceKind.CLOCK)
+        FaceTab.CLOCK -> faces[FaceKind.CLOCK].orEmpty()
         FaceTab.WIDGETS -> library(FaceKind.WIDGET) + library(FaceKind.WEATHER)
-        FaceTab.MINE -> faces[FaceKind.CLOCK].orEmpty().filter { FaceKind.CLOCK.isMine(it.style) }
+        FaceTab.WALLPAPERS -> emptyList()
     }
 
     private fun library(kind: FaceKind): List<FacePreset> = faces[kind].orEmpty().filterNot { kind.isMine(it.style) }

@@ -23,6 +23,9 @@ import com.thunder.lockstyles.domain.model.ItemState
 import com.thunder.lockstyles.domain.model.StackNode
 import com.thunder.lockstyles.domain.model.StyleStatus
 import com.thunder.lockstyles.domain.usecase.ApplyClockPresetUseCase
+import com.thunder.lockstyles.domain.usecase.ApplyWallpaperUseCase
+import com.thunder.lockstyles.domain.model.WallpaperEntry
+import com.thunder.lockstyles.domain.repository.WallpaperLibraryRepository
 import com.thunder.lockstyles.domain.usecase.ComposePresetPreviewsUseCase
 import com.thunder.lockstyles.domain.usecase.CreateFaceUseCase
 import com.thunder.lockstyles.domain.usecase.DeletePresetUseCase
@@ -76,7 +79,10 @@ class HomeViewModel(
     private val loadAppWidgets: LoadAppWidgetsUseCase,
     private val setUpAppWidget: SetUpAppWidgetUseCase,
     private val loadAppWidgetPreview: LoadAppWidgetPreviewUseCase,
-    private val isSmartspacerInstalled: IsSmartspacerInstalledUseCase
+    private val isSmartspacerInstalled: IsSmartspacerInstalledUseCase,
+    private val wallpaperLibrary: WallpaperLibraryRepository,
+    private val applyWallpaper: ApplyWallpaperUseCase,
+    private val pendingEdit: com.thunder.lockstyles.domain.usecase.PendingEdit
 ) : ViewModel() {
 
     private val appWidgetList = MutableStateFlow<List<AppWidgetOption>?>(null)
@@ -101,6 +107,19 @@ class HomeViewModel(
     private var measuredState: ItemState? = null
     private var measuredBounds: Map<Int, ItemBounds> = emptyMap()
     private var screenBottom: Float = DEFAULT_BOTTOM
+
+    private val wallpaperEntries = MutableStateFlow<List<WallpaperEntry>>(emptyList())
+
+    val wallpaperUi: StateFlow<WallpaperUi> = combine(
+        wallpaperEntries,
+        wallpaperLibrary.currentKey,
+        wallpaperLibrary.linkedKeys
+    ) { entries, key, linked -> WallpaperUi(entries, key, linked) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, WallpaperUi())
+
+    init {
+        viewModelScope.launch { wallpaperEntries.value = wallpaperLibrary.entries() }
+    }
 
     val styleStatus: StateFlow<StyleStatus> = observeStyleStatus()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), StyleStatus())
@@ -154,9 +173,27 @@ class HomeViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), HomeUiState())
 
+    fun takePendingEdit(): Boolean = pendingEdit.take()
+
     fun onTabChange(selected: FaceTab) {
+        if (selected == FaceTab.WALLPAPERS) wallpaperLibrary.refreshKey()
         tab.value = selected
     }
+
+    fun onWallpaperSelected(entry: WallpaperEntry, dark: Boolean) {
+        viewModelScope.launch { applyWallpaper(entry, dark) }
+    }
+
+    fun onWallpaperPhoto(uri: android.net.Uri, dark: Boolean) {
+        viewModelScope.launch {
+            val entry = wallpaperLibrary.addPhoto(uri) ?: return@launch
+            wallpaperEntries.value = wallpaperLibrary.entries()
+            applyWallpaper(entry, dark)
+        }
+    }
+
+    suspend fun wallpaperThumbnail(entry: WallpaperEntry, dark: Boolean, width: Int): Bitmap? =
+        wallpaperLibrary.thumbnail(entry, dark, width)
 
     fun onItemSelected(id: Int?) {
         item.value = id

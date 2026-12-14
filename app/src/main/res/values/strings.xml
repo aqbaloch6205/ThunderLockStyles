@@ -337,7 +337,7 @@
     <string name="weather_unknown">Unknown</string>
     <string name="kind_clock">Clock</string>
     <string name="kind_widgets">Widgets</string>
-    <string name="category_mine">Created by you</string>
+    <string name="category_mine">Screens</string>
     <string name="category_minimal">Minimal</string>
     <string name="category_glass">Glass</string>
     <string name="category_solid">Solid</string>
@@ -347,8 +347,8 @@
     <string name="category_activity">Activity</string>
     <string name="action_delete">Delete</string>
     <string name="face_copy_name">%1$s copy</string>
-    <string name="face_actions_preset">Save a copy to Created by you and make it yours.</string>
-    <string name="face_actions_mine">Created by you. Duplicate it or remove it.</string>
+    <string name="face_actions_preset">Save a copy to Screens and make it yours.</string>
+    <string name="face_actions_mine">Your screen. Duplicate it or remove it.</string>
     <string name="action_remove">Remove</string>
     <string name="category_inline">Inline</string>
     <string name="label_shape">Shape</string>
@@ -489,30 +489,30 @@
     <string name="gradient_angle">Angle</string>
     <string name="action_export">Export</string>
     <string name="action_import">Import</string>
-    <string name="section_presets">Presets</string>
-    <string name="presets_none">Nothing created by you yet</string>
+    <string name="section_presets">Screens</string>
+    <string name="presets_none">No screens yet</string>
     <plurals name="presets_count">
-        <item quantity="one">%1$d preset created by you</item>
-        <item quantity="other">%1$d presets created by you</item>
+        <item quantity="one">%1$d screen</item>
+        <item quantity="other">%1$d screens</item>
     </plurals>
-    <string name="export_summary">Share your presets as a file</string>
-    <string name="import_summary">Add presets from a file</string>
-    <string name="export_dialog_title">Export presets</string>
-    <string name="export_dialog_message">Pick the presets to save in one file.</string>
-    <string name="export_empty">Nothing created by you yet.</string>
+    <string name="export_summary">Share your screens as a file</string>
+    <string name="import_summary">Add screens from a file</string>
+    <string name="export_dialog_title">Export screens</string>
+    <string name="export_dialog_message">Pick the screens to save in one file.</string>
+    <string name="export_empty">No screens yet.</string>
     <string name="action_select_all">Select all</string>
     <string name="action_clear">Clear</string>
     <string name="action_export_count">Export %1$d</string>
-    <string name="import_dialog_title">Import presets</string>
-    <string name="import_dialog_message">Pick the presets to add.</string>
+    <string name="import_dialog_title">Import screens</string>
+    <string name="import_dialog_message">Pick the screens to add.</string>
     <string name="action_import_count">Import %1$d</string>
     <string name="action_close">Close</string>
-    <string name="transfer_exported_title">Presets exported</string>
+    <string name="transfer_exported_title">Screens exported</string>
     <string name="transfer_exported_message">Open the file on any device to import them.</string>
-    <string name="transfer_imported_title">Presets imported</string>
+    <string name="transfer_imported_title">Screens imported</string>
     <plurals name="transfer_imported_message">
-        <item quantity="one">%1$d preset added to Created by you.</item>
-        <item quantity="other">%1$d presets added to Created by you.</item>
+        <item quantity="one">%1$d screen added.</item>
+        <item quantity="other">%1$d screens added.</item>
     </plurals>
     <string name="transfer_failed_title">Something went wrong</string>
     <string name="transfer_save_failed">Could not save the file.</string>
@@ -521,7 +521,7 @@
     <string name="transfer_unsupported">This file needs a newer version of the app.</string>
     <string name="transfer_damaged">This file is damaged or was changed.</string>
     <string name="save_preset_title">Save as preset</string>
-    <string name="save_preset_message">Adds a copy to Created by you.</string>
+    <string name="save_preset_message">Adds a copy to Screens.</string>
     <string name="save_preset_hint">Preset name</string>
     <string name="action_about">About</string>
     <string name="action_more">More options</string>
@@ -713,4 +713,17 @@
     <string name="about_telegram_hint">@LGv60qcloud</string>
     <string name="qcloud_github_url" translatable="false">https://github.com/aqbaloch6205</string>
     <string name="qcloud_telegram_url" translatable="false">https://t.me/LGv60qcloud</string>
+    <string name="kind_wallpapers">Wallpapers</string>
+    <string name="wallpaper_current">Current</string>
+    <string name="wallpaper_gallery">Gallery</string>
+    <string name="wallpapers_empty">No wallpapers found on this device</string>
+    <string name="wallpaper_linked">Has its own screen</string>
+    <string name="menu_screens">Screens</string>
+    <string name="screens_title">Screens</string>
+    <string name="screens_caption_in_use">Screen %1$d of %2$d  •  In use</string>
+    <string name="screens_caption_tap">Screen %1$d of %2$d  •  Tap to use</string>
+    <string name="screens_in_use">✓  In use</string>
+    <string name="screens_customise">Customise</string>
+    <string name="screens_confirm">Confirm?</string>
+    <string name="screens_add">New screen</string>
 </resources>

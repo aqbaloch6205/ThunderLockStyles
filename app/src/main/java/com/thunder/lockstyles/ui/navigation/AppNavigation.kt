@@ -27,6 +27,8 @@ import com.thunder.lockstyles.ui.components.LocalWallpaper
 import com.thunder.lockstyles.ui.editor.editorViewModelFactory
 import com.thunder.lockstyles.ui.home.HomeScreen
 import com.thunder.lockstyles.ui.home.homeViewModelFactory
+import com.thunder.lockstyles.ui.screens.ScreensScreen
+import com.thunder.lockstyles.ui.screens.screensViewModelFactory
 import com.thunder.lockstyles.ui.licenses.LicensesScreen
 import com.thunder.lockstyles.ui.licenses.licensesViewModelFactory
 import com.thunder.lockstyles.ui.onboarding.OnboardingScreen
@@ -42,8 +44,8 @@ import com.thunder.lockstyles.ui.status.statusViewModelFactory
 private val SLIDE_DISTANCE = 30.dp
 
 @Composable
-fun AppNavigation(container: AppContainer, wallpaper: ImageBitmap?, depth: DepthLayer?, geometry: ClockGeometry, faceData: FaceData, sampleFaceData: FaceData) {
-    val backStack = rememberNavBackStack(HomeRoute) // system app: no root / framework / scope setup, the engine is part of the ROM
+fun AppNavigation(container: AppContainer, wallpaper: ImageBitmap?, depth: DepthLayer?, geometry: ClockGeometry, faceData: FaceData, sampleFaceData: FaceData, openScreens: Boolean = false) {
+    val backStack = (if (openScreens) rememberNavBackStack(HomeRoute, ScreensRoute) else rememberNavBackStack(HomeRoute)) // system app: no root / framework / scope setup, the engine is part of the ROM
 
     fun reset(route: NavKey) {
         backStack.clear()
@@ -87,7 +89,15 @@ fun AppNavigation(container: AppContainer, wallpaper: ImageBitmap?, depth: Depth
                         editor = viewModel(factory = editorViewModelFactory(container)),
                         onOpenStatus = { backStack.add(StatusRoute) },
                         onOpenSettings = { backStack.add(SettingsRoute) },
-                        onOpenAbout = { backStack.add(AboutRoute) }
+                        onOpenAbout = { backStack.add(AboutRoute) },
+                        onOpenScreens = { backStack.add(ScreensRoute) }
+                    )
+                }
+                entry<ScreensRoute> {
+                    ScreensScreen(
+                        viewModel = viewModel(factory = screensViewModelFactory(container)),
+                        onBack = { back() },
+                        onEdit = { back() } // Home takes the pending edit request and opens the editor
                     )
                 }
                 entry<StatusRoute> {

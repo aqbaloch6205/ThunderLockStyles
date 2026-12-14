@@ -40,6 +40,6 @@ object PrefKeys {
     const val DEFAULT_CLOCK_ENABLED = true
     const val DEFAULT_BURN_IN = true
     const val DEFAULT_DYNAMIC_CLOCK = true
-    const val DEFAULT_INSTANT_REVEAL = false
+    const val DEFAULT_INSTANT_REVEAL = true
     const val DEFAULT_LYRICS_ONLINE = true
 }

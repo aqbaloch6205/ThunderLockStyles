@@ -96,6 +96,8 @@ import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.graphics.Bitmap
+import com.thunder.lockstyles.domain.model.WallpaperEntry
 import com.thunder.lockstyles.R
 import com.thunder.lockstyles.domain.editor.CustomFaces
 import com.thunder.lockstyles.domain.editor.ItemGroups
@@ -189,11 +191,13 @@ fun HomeScreen(
     editor: EditorViewModel,
     onOpenStatus: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenAbout: () -> Unit
+    onOpenAbout: () -> Unit,
+    onOpenScreens: () -> Unit
 ) {
     val defaultText = stringResource(R.string.default_text)
     val elementNames = ElementKind.entries.associateWith { stringResource(elementLabel(it)) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val wallpaperUi by viewModel.wallpaperUi.collectAsStateWithLifecycle()
     val editorState by editor.uiState.collectAsStateWithLifecycle()
     val styleStatus by viewModel.styleStatus.collectAsStateWithLifecycle()
     val editing = state.editingStyle != null && editorState.face != null && editorState.style == state.editingStyle
@@ -246,6 +250,10 @@ fun HomeScreen(
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri?.let { viewModel.onAddImage(it.toString(), elementNames.getValue(ElementKind.IMAGE)) }
     }
+    val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val wallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let { viewModel.onWallpaperPhoto(it, systemDark) }
+    }
     var actionsFor by remember { mutableStateOf<FacePreset?>(null) }
     var naming by remember { mutableStateOf<FacePreset?>(null) }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
@@ -271,6 +279,15 @@ fun HomeScreen(
         currentState.clockPreset?.let { preset ->
             editor.open(viewModel.editTarget())
             viewModel.onEdit(preset.style)
+        }
+    }
+
+    // Customise on the Screens page: that screen is already the live one, so the editor opens on it
+    val hasClock = state.clockPreset != null
+    LaunchedEffect(hasClock) {
+        if (hasClock && viewModel.takePendingEdit()) {
+            fullscreen = false
+            openEditor()
         }
     }
 
@@ -500,6 +517,10 @@ fun HomeScreen(
                             onExpandedChange = { facesExpanded = it },
                             onTabChange = viewModel::onTabChange,
                             onFaceSelected = viewModel::onFaceSelected,
+                            wallpapers = wallpaperUi,
+                            onWallpaper = viewModel::onWallpaperSelected,
+                            onWallpaperPhoto = { wallpaperPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                            wallpaperThumb = viewModel::wallpaperThumbnail,
                             onAdd = { addingElement = true },
                             onLongPress = { actionsFor = it },
                             onFullscreen = { fullscreen = true },
@@ -579,7 +600,6 @@ fun HomeScreen(
                 onSave = { name -> naming?.let { viewModel.onDuplicate(it, name) } },
                 onDismiss = { naming = null }
             )
-            val styleName = state.clockPreset?.face?.name ?: stringResource(R.string.menu_style_name)
             GlassMenu(visible = menuOpen && !editing, onDismiss = { menuOpen = false }, top = MENU_TOP, end = MENU_END) {
                 val updatable = styleStatus.presetStyle
                 if (styleStatus.changed && updatable != null) {
@@ -593,17 +613,10 @@ fun HomeScreen(
                         }
                     )
                 }
-                if (styleStatus.changed) {
-                    GlassMenuItem(
-                        icon = R.drawable.ic_plus,
-                        label = stringResource(R.string.menu_save_preset),
-                        badge = updatable == null,
-                        onClick = {
-                            menuOpen = false
-                            savingStyle = styleName
-                        }
-                    )
-                }
+                GlassMenuItem(R.drawable.ic_kind_mine, stringResource(R.string.menu_screens), {
+                    menuOpen = false
+                    onOpenScreens()
+                })
                 GlassMenuItem(R.drawable.ic_settings, stringResource(R.string.tab_settings), {
                     menuOpen = false
                     onOpenSettings()
@@ -787,6 +800,10 @@ private fun FacesContent(
     onExpandedChange: (Boolean) -> Unit,
     onTabChange: (FaceTab) -> Unit,
     onFaceSelected: (Int) -> Unit,
+    wallpapers: WallpaperUi,
+    onWallpaper: (WallpaperEntry, Boolean) -> Unit,
+    onWallpaperPhoto: () -> Unit,
+    wallpaperThumb: suspend (WallpaperEntry, Boolean, Int) -> Bitmap?,
     onAdd: () -> Unit,
     onLongPress: (FacePreset) -> Unit,
     onEdit: () -> Unit,
@@ -876,7 +893,9 @@ private fun FacesContent(
             modifier = Modifier.weight(1f),
             label = "tabGrid"
         ) { tab ->
-            FaceGrid(
+            if (tab == FaceTab.WALLPAPERS) {
+                WallpaperGrid(wallpapers, wallpaperThumb, onWallpaper, onWallpaperPhoto)
+            } else FaceGrid(
                 tab = tab,
                 faces = state.facesOf(tab).filterNot { it.face.category == CustomFaces.ELEMENT_CATEGORY },
                 previews = state.presetPreviews,
@@ -900,7 +919,7 @@ private fun FaceGrid(
     CompositionLocalProvider(LocalFaceData provides LocalSampleFaceData.current) {
         val density = LocalDensity.current
         val block = tab == FaceTab.WIDGETS
-        val sectioned = tab != FaceTab.MINE
+        val sectioned = true
         val grid = rememberLazyGridState()
         val scope = rememberCoroutineScope()
         val sections = remember(faces) { sectionsOf(faces) }

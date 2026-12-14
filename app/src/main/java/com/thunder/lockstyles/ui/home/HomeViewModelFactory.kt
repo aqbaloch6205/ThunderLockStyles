@@ -26,7 +26,10 @@ fun homeViewModelFactory(container: AppContainer): ViewModelProvider.Factory = v
             loadAppWidgets = container.loadAppWidgets,
             isSmartspacerInstalled = container.isSmartspacerInstalled,
             setUpAppWidget = container.setUpAppWidget,
-            loadAppWidgetPreview = container.loadAppWidgetPreview
+            loadAppWidgetPreview = container.loadAppWidgetPreview,
+            wallpaperLibrary = container.wallpaperLibrary,
+            applyWallpaper = container.applyWallpaper,
+            pendingEdit = container.pendingEdit
         )
     }
 }

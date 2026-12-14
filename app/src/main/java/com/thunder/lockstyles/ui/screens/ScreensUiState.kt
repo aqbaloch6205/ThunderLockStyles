@@ -1,0 +1,13 @@
+package com.thunder.lockstyles.ui.screens
+
+import com.thunder.lockstyles.domain.model.ClockFace
+import com.thunder.lockstyles.domain.model.SavedScreen
+
+data class ScreenItem(val screen: SavedScreen, val face: ClockFace?)
+
+data class ScreensUiState(
+    val items: List<ScreenItem> = emptyList(),
+    val activeId: Long = -1L,
+    val loaded: Boolean = false,
+    val currentKey: String = ""
+)

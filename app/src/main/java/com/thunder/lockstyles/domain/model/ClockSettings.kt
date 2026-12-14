@@ -5,9 +5,9 @@ data class ClockSettings(
     val faceStyle: Int,
     val burnInProtection: Boolean,
     val dynamicClock: Boolean = true,
-    val instantReveal: Boolean = false,
+    val instantReveal: Boolean = true,
     val lyricsOnline: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val uiStyle: UiStyle = UiStyle.EXPRESSIVE,
+    val uiStyle: UiStyle = UiStyle.GLASS,
     val composition: Composition = Composition()
 )

@@ -40,7 +40,7 @@ fun FaceTabs(selected: FaceTab, onSelect: (FaceTab) -> Unit, height: Dp, modifie
 private fun tabIcon(tab: FaceTab): Int = when (tab) {
     FaceTab.CLOCK -> R.drawable.ic_kind_clock
     FaceTab.WIDGETS -> R.drawable.ic_kind_widgets
-    FaceTab.MINE -> R.drawable.ic_kind_mine
+    FaceTab.WALLPAPERS -> R.drawable.ic_kind_wallpaper
 }
 
 private val ICON_SIZE = 18.dp

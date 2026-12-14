@@ -1,6 +1,4 @@
 import com.android.build.api.variant.impl.VariantOutputImpl
-import java.io.FileInputStream
-import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -24,23 +22,8 @@ android {
         versionName = "1.0.0"
     }
 
-    val keystorePropertiesFile = rootProject.file("keystore.properties")
-    var releaseSigning = signingConfigs.getByName("debug")
-
-    try {
-        val keystoreProperties = Properties()
-        FileInputStream(keystorePropertiesFile).use { inputStream ->
-            keystoreProperties.load(inputStream)
-        }
-
-        releaseSigning = signingConfigs.create("release") {
-            keyAlias = keystoreProperties.getProperty("keyAlias")
-            keyPassword = keystoreProperties.getProperty("keyPassword")
-            storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
-            storePassword = keystoreProperties.getProperty("storePassword")
-        }
-    } catch (_: Exception) {
-    }
+    // debug-signed like Thunder Styles, so every build is installable; re-sign with the ROM platform key for /system_ext/priv-app
+    val releaseSigning = signingConfigs.getByName("debug")
 
     buildTypes {
         debug {
