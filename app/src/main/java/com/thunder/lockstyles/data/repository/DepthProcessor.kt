@@ -32,6 +32,7 @@ class DepthProcessor(
                 store.loadPreview()
                 return@withLock
             }
+            if (force) segmenter.reset()
             store.setStatus(DepthStatus.EXTRACTING)
             val subject = segmenter.subject(input)
             when {

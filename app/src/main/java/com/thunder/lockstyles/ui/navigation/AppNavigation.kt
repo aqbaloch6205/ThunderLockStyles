@@ -45,15 +45,17 @@ private val SLIDE_DISTANCE = 30.dp
 
 @Composable
 fun AppNavigation(container: AppContainer, wallpaper: ImageBitmap?, depth: DepthLayer?, geometry: ClockGeometry, faceData: FaceData, sampleFaceData: FaceData, openScreens: Boolean = false) {
-    val backStack = (if (openScreens) rememberNavBackStack(HomeRoute, ScreensRoute) else rememberNavBackStack(HomeRoute)) // system app: no root / framework / scope setup, the engine is part of the ROM
+    val backStack = rememberNavBackStack(if (openScreens) ScreensRoute else HomeRoute) // system app: no root / framework / scope setup, the engine is part of the ROM
 
     fun reset(route: NavKey) {
         backStack.clear()
         backStack.add(route)
     }
 
+    // opened from Thunder Styles straight on Screens: backing out of the only page closes the app
+    val activity = androidx.activity.compose.LocalActivity.current
     fun back() {
-        backStack.removeLastOrNull()
+        if (backStack.size > 1) backStack.removeLastOrNull() else activity?.finish()
     }
 
     val slide = with(LocalDensity.current) { SLIDE_DISTANCE.roundToPx() }
@@ -97,7 +99,8 @@ fun AppNavigation(container: AppContainer, wallpaper: ImageBitmap?, depth: Depth
                     ScreensScreen(
                         viewModel = viewModel(factory = screensViewModelFactory(container)),
                         onBack = { back() },
-                        onEdit = { back() } // Home takes the pending edit request and opens the editor
+                        // Home takes the pending edit request and opens the editor: back to it when it is underneath, else open it on top
+                        onEdit = { if (backStack.contains(HomeRoute)) backStack.removeLastOrNull() else backStack.add(HomeRoute) }
                     )
                 }
                 entry<StatusRoute> {

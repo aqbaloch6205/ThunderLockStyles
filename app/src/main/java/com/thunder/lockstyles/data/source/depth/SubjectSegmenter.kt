@@ -28,10 +28,30 @@ class SubjectSegmenter(private val context: Context) {
 
     val state: StateFlow<DepthModelState> = stateFlow.asStateFlow()
 
+    // Play services can fail to map its own native library on a ROM (SELinux "dlopen failed ... Permission denied").
+    // After one such failure the segmenter is left alone until the user retries, so wallpapers keep applying.
+    @Volatile
+    private var broken = false
+
+    fun reset() {
+        broken = false
+    }
+
     suspend fun subject(bitmap: Bitmap): Bitmap? {
-        if (!ensureModel()) return null
-        val client = runCatching { segmenter }.getOrNull() ?: return null
-        return await(client.process(InputImage.fromBitmap(bitmap, 0)))?.foregroundBitmap
+        if (broken) return null
+        return try {
+            if (!ensureModel()) return null
+            val client = runCatching { segmenter }.getOrNull() ?: return null
+            val task = client.process(InputImage.fromBitmap(bitmap, 0))
+            val result = await(task)?.foregroundBitmap
+            if (task.isComplete && !task.isSuccessful) broken = true // failed (not just "no subject")
+            result
+        } catch (e: Throwable) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            broken = true
+            stateFlow.value = DepthModelState.UNAVAILABLE
+            null
+        }
     }
 
     suspend fun check() {
@@ -79,6 +99,7 @@ class SubjectSegmenter(private val context: Context) {
     } else suspendCancellableCoroutine { continuation ->
         task.addOnSuccessListener { if (continuation.isActive) continuation.resume(it) }
         task.addOnFailureListener { if (continuation.isActive) continuation.resume(null) }
+        task.addOnCanceledListener { if (continuation.isActive) continuation.resume(null) }
     }
 
     private companion object {
