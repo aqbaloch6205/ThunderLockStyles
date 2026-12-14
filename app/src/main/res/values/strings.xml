@@ -525,8 +525,8 @@
     <string name="save_preset_hint">Preset name</string>
     <string name="action_about">About</string>
     <string name="action_more">More options</string>
-    <string name="about_support">Support the author</string>
-    <string name="support_url" translatable="false">https://buymeacoffee.com/drdisagree</string>
+    <string name="about_support">Support Qcloudfx</string>
+    <string name="support_url" translatable="false">https://t.me/LGv60qcloud</string>
     <string name="menu_save_preset">Save as preset</string>
     <string name="menu_update_preset">Update preset</string>
     <string name="menu_style_name">My style</string>
@@ -539,11 +539,11 @@
     <string name="action_hide_guides">Hide guides</string>
     <string name="mine_empty_title">Nothing saved yet</string>
     <string name="mine_empty">Save your lockscreen from the ⋮ menu to reuse it anytime</string>
-    <string name="about_tagline">Animated, morphing lockscreen clocks you build yourself.</string>
+    <string name="about_tagline">Animated, morphing lockscreen clock styles for Thunder A17.</string>
     <string name="about_source_hint">XMorphClock on GitHub</string>
-    <string name="about_support_hint">Buy DrDisagree a coffee</string>
+    <string name="about_support_hint">Buy Qcloud a coffee</string>
     <string name="about_licenses_hint">Open source notices</string>
-    <string name="about_footer">Thunder Lock Styles · GPL-3.0 · Port of XMorphClock by DrDisagree</string>
+    <string name="about_footer">Thunder Lock Styles · Crafted by Qcloudfx · GPL-3.0 · Port of XMorphClock by DrDisagree</string>
     <string name="choose_font">Choose font</string>
     <string name="fonts_yours">Your fonts</string>
     <string name="fonts_builtin">Built-in</string>
@@ -705,5 +705,12 @@
     <string name="group_name">Group</string>
     <string name="label_group">Group</string>
     <string name="action_add_items">Add items</string>
-    <string name="about_credit">Thunder Lock Styles is a port of XMorphClock by DrDisagree (Mahmud0808). The clock engine, faces, editor and UI design are the original author\'s work, used under GPL-3.0.</string>
+    <string name="about_credit">Thunder Lock Styles is crafted by Qcloudfx for Thunder A17. It is a port of XMorphClock by DrDisagree (Mahmud0808). The clock engine, faces, editor and UI design are the original author\'s work, used under GPL-3.0.</string>
+    <string name="about_crafted_by">Crafted by Qcloudfx</string>
+    <string name="about_github">GitHub</string>
+    <string name="about_github_hint">aqbaloch6205</string>
+    <string name="about_telegram">Telegram</string>
+    <string name="about_telegram_hint">@LGv60qcloud</string>
+    <string name="qcloud_github_url" translatable="false">https://github.com/aqbaloch6205</string>
+    <string name="qcloud_telegram_url" translatable="false">https://t.me/LGv60qcloud</string>
 </resources>

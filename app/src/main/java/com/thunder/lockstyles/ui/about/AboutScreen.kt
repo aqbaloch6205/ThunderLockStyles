@@ -30,6 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -56,6 +59,8 @@ fun AboutScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit) {
     val developerUrl = stringResource(R.string.developer_url)
     val sourceUrl = stringResource(R.string.source_url)
     val supportUrl = stringResource(R.string.support_url)
+    val githubUrl = stringResource(R.string.qcloud_github_url)
+    val telegramUrl = stringResource(R.string.qcloud_telegram_url)
     var entered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { entered = true }
     PageScaffold(stringResource(R.string.action_about), onBack) {
@@ -64,24 +69,30 @@ fun AboutScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit) {
             Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(TILE_GAP)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
                     Entrance(entered, 1, Modifier.weight(1f)) {
-                        LinkTile(R.drawable.ic_code, stringResource(R.string.about_source), stringResource(R.string.about_source_hint)) { openUrl(context, sourceUrl) }
+                        LinkTile(R.drawable.ic_code, stringResource(R.string.about_github), stringResource(R.string.about_github_hint)) { openUrl(context, githubUrl) }
                     }
                     Entrance(entered, 2, Modifier.weight(1f)) {
-                        LinkTile(R.drawable.ic_coffee, stringResource(R.string.about_support), stringResource(R.string.about_support_hint)) { openUrl(context, supportUrl) }
+                        LinkTile(R.drawable.ic_export, stringResource(R.string.about_telegram), stringResource(R.string.about_telegram_hint)) { openUrl(context, telegramUrl) }
                     }
                 }
+                Entrance(entered, 3) {
+                    LinkTile(R.drawable.ic_coffee, stringResource(R.string.about_support), stringResource(R.string.about_support_hint)) { openUrl(context, supportUrl) }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
-                    Entrance(entered, 3, Modifier.weight(1f)) {
+                    Entrance(entered, 4, Modifier.weight(1f)) {
                         LinkTile(R.drawable.ic_kind_mine, stringResource(R.string.about_developer), stringResource(R.string.about_developer_name)) { openUrl(context, developerUrl) }
                     }
-                    Entrance(entered, 4, Modifier.weight(1f)) {
-                        LinkTile(R.drawable.ic_document, stringResource(R.string.licenses), stringResource(R.string.about_licenses_hint), onOpenLicenses)
+                    Entrance(entered, 5, Modifier.weight(1f)) {
+                        LinkTile(R.drawable.ic_code, stringResource(R.string.about_source), stringResource(R.string.about_source_hint)) { openUrl(context, sourceUrl) }
                     }
+                }
+                Entrance(entered, 6) {
+                    LinkTile(R.drawable.ic_document, stringResource(R.string.licenses), stringResource(R.string.about_licenses_hint), onOpenLicenses)
                 }
             }
         }
         item(key = "credit") {
-            Entrance(entered, 5) {
+            Entrance(entered, 7) {
                 Text(
                     stringResource(R.string.about_credit),
                     style = MaterialTheme.typography.bodySmall,
@@ -94,7 +105,7 @@ fun AboutScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit) {
             }
         }
         item(key = "footer") {
-            Entrance(entered, 6) {
+            Entrance(entered, 8) {
                 Text(
                     stringResource(R.string.about_footer),
                     style = MaterialTheme.typography.labelMedium,
@@ -134,7 +145,11 @@ private fun Identity() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(Modifier.size(64.dp).clip(IconShape), contentAlignment = Alignment.Center) {
-            Image(painterResource(R.drawable.ic_launcher_background), null, Modifier.requiredSize(96.dp))
+            Box(
+                Modifier
+                    .requiredSize(96.dp)
+                    .background(Brush.linearGradient(listOf(Color(0xFF6F8DFF), Color(0xFF8B5CF6)), Offset.Zero, Offset.Infinite))
+            )
             Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(96.dp))
         }
         Text(
@@ -158,6 +173,13 @@ private fun Identity() {
             color = OnInkMuted,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 14.dp, start = 24.dp, end = 24.dp)
+        )
+        Text(
+            stringResource(R.string.about_crafted_by),
+            style = MaterialTheme.typography.titleSmall,
+            color = Accent,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 10.dp)
         )
     }
 }
