@@ -17,7 +17,19 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Build release APK (debug-signed unless keystore.properties exists)
+      - name: Write sign info
+        id: sign
+        run: |
+          if [ ! -z "${{ secrets.KEYSTORE }}" ]; then
+            echo storePassword='${{ secrets.KEYSTORE_PASSWORD }}' >> keystore.properties
+            echo keyAlias='${{ secrets.KEY_ALIAS }}' >> keystore.properties
+            echo keyPassword='${{ secrets.KEY_PASSWORD }}' >> keystore.properties
+            echo storeFile='${{ github.workspace }}/key.jks' >> keystore.properties
+            echo ${{ secrets.KEYSTORE }} | base64 --decode > ${{ github.workspace }}/key.jks
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build release APK (signed with your key when the secrets exist, else debug-signed)
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleRelease --stacktrace
