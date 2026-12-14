@@ -28,6 +28,7 @@ import org.json.JSONObject
  */
 private const val CARD_PIXELS = 720
 private const val ADD_ANIMATION_MS = 380L
+private const val WALLPAPER_DELAY_MS = 280L
 
 class ScreensViewModel(
     private val repository: SavedScreenRepository,
@@ -118,14 +119,20 @@ class ScreensViewModel(
     private suspend fun activate(screen: SavedScreen, dark: Boolean) = activation.withLock {
         // composing the clock is the heavy part: off the UI thread (this also holds back wallpaper binding)
         withContext(Dispatchers.Default) { bridge.apply(screen.json) }
-        entryOf(screen.wallKey)?.let { wallpapers.setWallpaper(it, dark) }
+        val entry = entryOf(screen.wallKey)
         val root = runCatching { JSONObject(screen.json) }.getOrNull()
         if (root != null) {
             val composition = CompositionJsonMapper.fromJson(root.optString("composition").ifEmpty { null })
-            wallpapers.bind(wallpapers.refreshKey(), WallpaperScreen(root.optInt("style"), composition))
+            wallpapers.bind(entry?.key ?: wallpapers.refreshKey(), WallpaperScreen(root.optInt("style"), composition))
         }
         active = screen.id
         persist()
+        // the wallpaper goes last: setting it makes the system rebuild its colours and the launcher, so it waits for the
+        // card animation to finish, and it is skipped when that wallpaper is already on
+        if (entry != null) {
+            if (wallpapers.currentKey.value != entry.key) delay(WALLPAPER_DELAY_MS)
+            wallpapers.setWallpaper(entry, dark)
+        }
     }
 
     fun onUse(id: Long, dark: Boolean) {

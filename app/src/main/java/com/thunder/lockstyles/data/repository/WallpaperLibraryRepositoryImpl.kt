@@ -218,10 +218,11 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
         stagedFlow.value = null
         // the same picture is already on (or being set): setting it again only makes the system rebuild its theme colours,
         // restart SystemUI's wallpaper, rebind the launcher and relaunch the apps, which is the lag
+        val systemId = wallpaperId() // a call into the system: never made while holding the lock
         val unchanged = synchronized(this) {
             prefs.getString(CURRENT_KEY, null) == entry.key &&
                 prefs.contains(APPLIED_DARK) && prefs.getBoolean(APPLIED_DARK, false) == dark &&
-                (applyJob?.isActive == true || prefs.getInt(LAST_ID, Int.MIN_VALUE) == wallpaperId())
+                (applyJob?.isActive == true || prefs.getInt(LAST_ID, Int.MIN_VALUE) == systemId)
         }
         if (unchanged) {
             if (applyJob?.isActive != true) previewFlow.value = null

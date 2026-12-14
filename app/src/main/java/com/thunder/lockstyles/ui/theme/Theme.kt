@@ -9,6 +9,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
@@ -19,9 +21,11 @@ import com.thunder.lockstyles.domain.model.UiStyle
 @Composable
 fun ThunderLockStylesTheme(dark: Boolean = isSystemInDarkTheme(), style: UiStyle = UiStyle.GLASS, content: @Composable () -> Unit) {
     val context = LocalContext.current
-    val dynamic = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     val expressive = style == UiStyle.EXPRESSIVE
-    val target = if (expressive) paletteOf(dynamic, dark) else if (dark) DarkPalette else LightPalette
+    // the flat / glass look has fixed colours: nothing reads the wallpaper-derived system palette, so a wallpaper change
+    // does not touch this UI
+    val dynamic = if (!expressive) null else if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val target = if (dynamic != null) paletteOf(dynamic, dark) else if (dark) DarkPalette else LightPalette
     val palette = target.copy(
         ink = animated(target.ink),
         onInk = animated(target.onInk),
@@ -37,16 +41,14 @@ fun ThunderLockStylesTheme(dark: Boolean = isSystemInDarkTheme(), style: UiStyle
         toggleOn = animated(target.toggleOn),
         mesh = target.mesh.map { animated(it) }
     )
-    val scheme = if (expressive) {
-        dynamic
-    } else {
-        dynamic.copy(
-            background = palette.ink,
-            surface = palette.ink,
-            onBackground = palette.onInk,
-            onSurface = palette.onInk
-        )
-    }
+    val scheme = dynamic ?: (if (dark) darkColorScheme() else lightColorScheme()).copy(
+        primary = palette.accent,
+        onPrimary = Color.White,
+        background = palette.ink,
+        surface = palette.ink,
+        onBackground = palette.onInk,
+        onSurface = palette.onInk
+    )
     CompositionLocalProvider(LocalPalette provides palette, LocalUiStyle provides style) {
         MaterialTheme(
             colorScheme = scheme,

@@ -173,7 +173,8 @@ fun ScreensScreen(
                                     val s = (1f - 0.08f * offset) * (0.84f + 0.16f * presence)
                                     scaleX = s
                                     scaleY = s
-                                    alpha = presence * (1f - 0.3f * offset)
+                                    // alpha only while a card is created or deleted: a see-through layer over the clock views is an extra pass per frame
+                                    alpha = presence
                                 }
                                 .clickable(enabled = removing == null) {
                                     if (page != pager.currentPage) scope.launch { pager.animateScrollToPage(page) }
