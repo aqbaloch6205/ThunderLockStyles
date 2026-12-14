@@ -163,8 +163,10 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
 
     override suspend fun saveCurrent(): WallpaperEntry? = withContext(Dispatchers.IO) {
         runCatching {
-            val drawable = manager.drawable ?: return@runCatching null
-            val bitmap = drawable.toBitmap()
+            // the app reads the wallpaper through root and keeps a copy in its cache; WallpaperManager.drawable needs storage
+            // permission this app does not hold (it returns null or the default picture), so it is only the fallback
+            val cached = File(context.cacheDir, LIVE_CACHE).takeIf { it.isFile }?.let { BitmapFactory.decodeFile(it.path) }
+            val bitmap = cached ?: manager.drawable?.toBitmap() ?: return@runCatching null
             val dir = File(context.filesDir, GALLERY_DIR).apply { mkdirs() }
             val file = File(dir, "photo_${System.currentTimeMillis()}.jpg")
             file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
@@ -261,6 +263,7 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
 
     private companion object {
         const val GALLERY_DIR = "gallery"
+        const val LIVE_CACHE = "lock_wallpaper_v3.webp"
         const val GALLERY_CATEGORY = "Gallery"
         const val MAX_PHOTO = 4096
         const val MAX_PHOTOS = 40

@@ -189,8 +189,10 @@ fun ScreensScreen(
 private fun ScreenCard(item: ScreenItem, active: Boolean, currentKey: String, dark: Boolean, viewModel: ScreensViewModel) {
     val outer = LocalWallpaper.current
     val key = item.screen.wallKey
-    val wallpaper by produceState<ImageBitmap?>(null, key, currentKey, dark) {
-        value = (if (key == currentKey) outer else null) ?: viewModel.wallpaper(key, dark, CARD_PIXELS)?.asImageBitmap()
+    // the screen in use always shows the live wallpaper; `outer` is a key so the card updates when it finishes loading
+    val live = active || key == currentKey
+    val wallpaper by produceState<ImageBitmap?>(null, key, currentKey, dark, live, outer) {
+        value = (if (live) outer else null) ?: viewModel.wallpaper(key, dark, CARD_PIXELS)?.asImageBitmap() ?: value
     }
     CompositionLocalProvider(LocalWallpaper provides wallpaper, LocalDepth provides null) {
         LockscreenPreview(
