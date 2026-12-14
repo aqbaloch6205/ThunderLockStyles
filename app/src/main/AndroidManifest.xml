@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <permission
+        android:name="${applicationId}.permission.APP_WIDGETS"
+        android:protectionLevel="signature" />
+
+    <uses-permission android:name="${applicationId}.permission.APP_WIDGETS" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+
+    <queries>
+        <intent>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent>
+        <intent>
+            <action android:name="android.service.wallpaper.WallpaperService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SHOW_ALARMS" />
+        </intent>
+        <package android:name="com.kieronquinn.app.smartspacer" />
+    </queries>
+
+    <application
+        android:name=".XMorphApp"
+        android:allowBackup="true"
+        android:description="@string/xposed_description"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.XMorphClock">
+        <activity
+            android:name=".ui.main.MainActivity"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            android:theme="@style/Theme.XMorphClock"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.thunder.lockstyles.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity-alias
+            android:name=".HealthPermissionUsage"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+
+        <receiver
+            android:name=".data.source.HomeClockWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_home_clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_clock_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".data.source.HookReportReceiver"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE">
+            <intent-filter>
+                <action android:name="com.thunder.lock.action.HOOK_REPORT" />
+            </intent-filter>
+        </receiver>
+        <provider
+            android:name=".data.source.FrameProvider"
+            android:authorities="com.thunder.lock.frame"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE" />
+        <provider
+            android:name=".data.source.RemotePrefsProvider"
+            android:authorities="com.thunder.lockstyles.prefs"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE" />
+        <receiver
+            android:name=".data.source.LockscreenFrameReceiver"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE">
+            <intent-filter>
+                <action android:name="com.thunder.lock.action.LOCKSCREEN_FRAME" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".data.source.WallpaperViewReceiver"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE">
+            <intent-filter>
+                <action android:name="com.thunder.lock.action.REQUEST_WALLPAPER_VIEW" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".data.source.steps.StepsReceiver"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE">
+            <intent-filter>
+                <action android:name="com.thunder.lock.action.REQUEST_STEPS" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".data.source.calendar.CalendarReceiver"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE">
+            <intent-filter>
+                <action android:name="com.thunder.lock.action.REQUEST_CALENDAR" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".data.source.LyricsNetworkBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <provider
+            android:name=".data.source.ScreenBridgeProvider"
+            android:authorities="com.thunder.lockstyles.screens"
+            android:exported="true" />
+
+    </application>
+
+</manifest>

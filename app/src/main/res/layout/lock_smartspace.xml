@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.drdisagree.xmorphclock.xposed.clock.LockSmartspaceView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/bc_smartspace_view"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center_vertical">
+
+    <androidx.viewpager.widget.ViewPager
+        android:id="@+id/smartspace_card_pager"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center" />
+
+    <com.kieronquinn.app.smartspacer.sdk.client.views.PageIndicator
+        android:id="@+id/smartspace_page_indicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:importantForAccessibility="no"
+        android:visibility="visible" />
+
+</com.drdisagree.xmorphclock.xposed.clock.LockSmartspaceView>

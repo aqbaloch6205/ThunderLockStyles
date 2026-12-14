@@ -1,0 +1,708 @@
+<resources>
+    <string name="app_name">Thunder Lock Styles</string>
+    <string name="xposed_description">Animated morphing clock faces for your lockscreen</string>
+    <string name="tab_status">Status</string>
+    <string name="tab_settings">Settings</string>
+    <string name="module_active">Active</string>
+    <string name="module_inactive">Inactive</string>
+    <string name="module_attention">Attention</string>
+    <string name="preview_large">Large</string>
+    <string name="preview_small">Small</string>
+    <string name="preview_aod">AOD</string>
+    <string name="section_errors">Errors</string>
+    <string name="setting_clock">Morph clock</string>
+    <string name="setting_burn_in">Burn-in protection</string>
+    <string name="setting_burn_in_summary">Shift the clock on AOD</string>
+    <string name="setting_dynamic_clock">Dynamic clock</string>
+    <string name="setting_dynamic_clock_summary">Go small when notifications show</string>
+    <string name="setting_instant_reveal">Instant glass and depth</string>
+    <string name="setting_instant_reveal_summary">Show them as the screen wakes</string>
+    <string name="widget_home_clock">Thunder Lock Styles</string>
+    <string name="widget_home_clock_description">Your lockscreen clock on the home screen</string>
+    <string name="setting_clock_summary">Replace the stock lockscreen clock</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="status_step_systemui">SystemUI hooked</string>
+    <string name="status_build">Build</string>
+    <string name="status_lock_to_attach">Lock the screen once to attach</string>
+    <string name="status_restart_to_load">Restart SystemUI to load the update</string>
+    <string name="status_attach_failed">Couldn\'t attach here, send a report</string>
+    <string name="status_clock_off">Turned off in settings</string>
+    <string name="status_section_home">Home screen</string>
+    <string name="status_launcher">Launcher</string>
+    <string name="status_launcher_unsupported">%1$s isn\'t supported</string>
+    <string name="status_launcher_restart">Restart to load the module</string>
+    <string name="status_launcher_failed">Couldn\'t hook %1$s, send a report</string>
+    <string name="status_home_widget">Widget</string>
+    <string name="status_home_widget_placed">On your home screen</string>
+    <string name="status_home_widget_missing">Add the widget to your home screen</string>
+    <string name="status_home_clock">Home clock</string>
+    <string name="status_home_clock_showing">Showing</string>
+    <string name="status_home_clock_waiting">Open your home screen to attach</string>
+    <string name="action_restart_systemui">Restart SystemUI</string>
+    <string name="action_restart_launcher">Restart launcher</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="restarting">Restarting…</string>
+    <string name="licenses">Licenses</string>
+    <string name="not_detected">Not detected</string>
+    <string name="unsupported">Unsupported</string>
+    <string name="missing">Missing</string>
+    <string name="status_framework">Xposed framework</string>
+    <string name="status_scope">Scope</string>
+    <string name="status_scope_ok">SystemUI</string>
+    <string name="status_scope_missing">SystemUI not in scope</string>
+    <string name="status_api">API</string>
+    <string name="status_adapter">Lockscreen adapter</string>
+    <string name="status_signal_size">Clock size</string>
+    <string name="status_signal_progress">Wake and AOD</string>
+    <string name="status_clock_face">Clock face</string>
+    <string name="status_systemui_version">SystemUI version</string>
+    <string name="status_updated">Updated</string>
+    <string name="status_no_report_summary">Restart SystemUI to load the module</string>
+    <string name="requirement_root">Root access</string>
+    <string name="requirement_framework">Xposed framework</string>
+    <string name="requirement_scope">SystemUI scope</string>
+    <string name="notification_header">Thunder · now</string>
+    <string name="notification_checking">Checking…</string>
+    <string name="notification_root_ok">Granted</string>
+    <string name="notification_root_missing">Grant root access, then restart the app</string>
+    <string name="notification_framework_ok">%1$s %2$s · API %3$d</string>
+    <string name="notification_framework_missing">Enable Thunder Lock Styles in LSPosed or Vector</string>
+    <string name="notification_scope_ok">System UI is hooked</string>
+    <string name="notification_scope_missing">Add System UI to the module scope</string>
+    <string name="notification_restart">Required to load the new clock</string>
+    <string name="action_restart_app">Restart app</string>
+    <string name="action_restart">Restart</string>
+    <string name="hint_swipe_to_open">Swipe up to open</string>
+    <string name="section_font">Font</string>
+    <string name="section_color">Color</string>
+    <string name="scope_large">Large</string>
+    <string name="scope_small">Small</string>
+    <string name="scope_aod">AOD</string>
+    <string name="label_weight">Weight</string>
+    <string name="label_width">Width</string>
+    <string name="label_height">Height</string>
+    <string name="label_outline_width">Outline</string>
+    <string name="label_opacity">Opacity</string>
+    <string name="label_size">Size</string>
+    <string name="label_tracking">Letter spacing</string>
+    <string name="label_line_height">Line height</string>
+    <string name="label_rotation">Rotation</string>
+    <string name="label_tilt_x">Vertical tilt</string>
+    <string name="label_tilt_y">Horizontal tilt</string>
+    <string name="label_position_x">Horizontal position</string>
+    <string name="label_position_y">Vertical position</string>
+    <string name="action_move_left">Move left</string>
+    <string name="action_move_right">Move right</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="label_change">Letter change</string>
+    <string name="style_solid">Solid</string>
+    <string name="style_outline">Outline</string>
+    <string name="style_none">None</string>
+    <string name="style_normal">Normal</string>
+    <string name="style_thin">Thin</string>
+    <string name="style_thin_outline">Thin outline</string>
+    <string name="style_hide">Hide</string>
+    <string name="effect_solid">Solid</string>
+    <string name="effect_blend">Blend</string>
+    <string name="effect_glass">Glass</string>
+    <string name="effect_overlap">Overlap</string>
+    <string name="align_start">Left</string>
+    <string name="align_center">Center</string>
+    <string name="align_end">Right</string>
+    <string name="change_none">None</string>
+    <string name="change_fade">Fade</string>
+    <string name="change_slide_up">Slide up</string>
+    <string name="change_slide_down">Slide down</string>
+    <string name="change_roll">Roll</string>
+    <string name="change_flip">Flip</string>
+    <string name="change_scale">Scale</string>
+    <string name="change_weight">Weight</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="font_flex">Flex</string>
+    <string name="font_sans">Sans</string>
+    <string name="font_condensed">Condensed</string>
+    <string name="font_google">Google</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_mono">Mono</string>
+    <string name="font_typewriter">Typewriter</string>
+    <string name="font_casual">Casual</string>
+    <string name="font_script">Script</string>
+    <string name="license_roboto_flex">Roboto Flex</string>
+    <string name="license_liquid_glass">AndroidLiquidGlass / Backdrop</string>
+    <string name="report_app">Thunder Lock Styles %1$s (%2$d)</string>
+    <string name="report_device">Device: %1$s %2$s</string>
+    <string name="report_android">Android: %1$s (SDK %2$d) %3$s</string>
+    <string name="report_framework">Framework: %1$s</string>
+    <string name="report_framework_value">%1$s %2$s (API %3$d)</string>
+    <string name="report_scope">Scope: %1$s</string>
+    <string name="report_systemui">SystemUI: %1$s</string>
+    <string name="report_time">Report: %1$s</string>
+    <string name="report_adapter">Adapter: %1$s</string>
+    <string name="report_face">Clock face: %1$s</string>
+    <string name="report_launcher">Launcher %1$s %2$s: hooked %3$s, %4$s, widgets %5$d, showing %6$d</string>
+    <string name="report_launcher_error">Launcher %1$s error: %2$s</string>
+    <string name="report_home_launcher">Home app: %1$s</string>
+    <string name="report_none">none</string>
+    <string name="report_missing">missing</string>
+    <string name="report_not_attached">not attached</string>
+    <string name="framework_label">%1$s %2$s</string>
+    <string name="label_effect">Effect</string>
+    <string name="label_outline_style">Outline style</string>
+    <string name="label_aod_style">AOD style</string>
+    <string name="action_reset">Reset to default</string>
+    <string name="hint_finish_setup">Finish setup to continue</string>
+    <string name="layer_hours">Hours</string>
+    <string name="layer_minutes">Minutes</string>
+    <string name="layer_colon">Colon</string>
+    <string name="layer_time">Time</string>
+    <string name="layer_date">Date</string>
+    <string name="layer_text">Text</string>
+    <string name="editor_select_hint">Tap any part of the clock to edit it</string>
+    <string name="editor_hint_title">Select an element</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="ui_glass_title">Glass interface</string>
+    <string name="ui_glass_summary">Translucent liquid glass look</string>
+    <string name="about_developer">Developer</string>
+    <string name="about_developer_name">DrDisagree</string>
+    <string name="developer_url" translatable="false">https://github.com/Mahmud0808</string>
+    <string name="source_url" translatable="false">https://github.com/Mahmud0808/XMorphClock</string>
+    <string name="report_help_title">Something not working?</string>
+    <string name="report_help_body">Save a report and send it to the developer</string>
+    <string name="status_hero_ok">Your clock is live</string>
+    <string name="status_hero_waiting">Almost there</string>
+    <string name="status_hero_failed">Clock is asleep</string>
+    <string name="status_ring_count">%1$d/%2$d</string>
+    <plurals name="status_ring_summary">
+        <item quantity="one">%1$d of %2$d check passed</item>
+        <item quantity="other">%1$d of %2$d checks passed</item>
+    </plurals>
+    <string name="action_undo">Undo</string>
+    <string name="action_redo">Redo</string>
+    <string name="action_fullscreen">Full screen</string>
+    <string name="action_exit_fullscreen">Exit full screen</string>
+    <string name="action_edit">Edit face</string>
+    <string name="live_wallpaper_badge">Live wallpaper</string>
+    <string name="live_wallpaper_title">Live wallpaper</string>
+    <string name="live_wallpaper_message">Live wallpapers are not fully supported. Previews and glass effects use a still frame.</string>
+    <string name="action_got_it">Got it</string>
+    <string name="color_custom">Custom color</string>
+    <string name="action_apply">Apply</string>
+    <string name="label_effect_tint">Tint</string>
+    <string name="font_name_inter" translatable="false">Inter</string>
+    <string name="font_name_google_sans_flex" translatable="false">Google Sans Flex</string>
+    <string name="font_name_manrope" translatable="false">Manrope</string>
+    <string name="font_name_jetbrains_mono" translatable="false">JetBrains Mono</string>
+    <string name="font_name_fraunces" translatable="false">Fraunces</string>
+    <string name="font_name_space_grotesk" translatable="false">Space Grotesk</string>
+    <string name="font_name_oswald" translatable="false">Oswald</string>
+    <string name="font_name_unbounded" translatable="false">Unbounded</string>
+    <string name="font_name_doto" translatable="false">Doto</string>
+    <string name="font_name_playfair" translatable="false">Playfair Display</string>
+    <string name="font_name_rubik" translatable="false">Rubik</string>
+    <string name="font_name_archivo" translatable="false">Archivo</string>
+    <string name="font_name_big_shoulders" translatable="false">Big Shoulders</string>
+    <string name="font_name_orbitron" translatable="false">Orbitron</string>
+    <string name="font_name_sora" translatable="false">Sora</string>
+    <string name="font_name_outfit" translatable="false">Outfit</string>
+    <string name="font_name_lexend" translatable="false">Lexend</string>
+    <string name="font_name_quicksand" translatable="false">Quicksand</string>
+    <string name="font_name_nunito" translatable="false">Nunito</string>
+    <string name="font_name_montserrat" translatable="false">Montserrat</string>
+    <string name="font_name_plus_jakarta" translatable="false">Plus Jakarta Sans</string>
+    <string name="font_name_urbanist" translatable="false">Urbanist</string>
+    <string name="font_name_figtree" translatable="false">Figtree</string>
+    <string name="font_name_bebas" translatable="false">Bebas Neue</string>
+    <string name="font_name_anton" translatable="false">Anton</string>
+    <string name="font_name_bodoni" translatable="false">Bodoni Moda</string>
+    <string name="font_name_instrument_serif" translatable="false">Instrument Serif</string>
+    <string name="font_name_dm_serif" translatable="false">DM Serif Display</string>
+    <string name="font_name_caveat" translatable="false">Caveat</string>
+    <string name="font_name_share_tech_mono" translatable="false">Share Tech Mono</string>
+    <string name="font_name_monoton" translatable="false">Monoton</string>
+    <string name="font_name_michroma" translatable="false">Michroma</string>
+    <string name="font_name_major_mono" translatable="false">Major Mono Display</string>
+    <string name="font_name_dynapuff" translatable="false">DynaPuff</string>
+    <string name="font_name_bagel_fat" translatable="false">Bagel Fat One</string>
+    <string name="font_name_fredoka" translatable="false">Fredoka</string>
+    <string name="font_name_abril" translatable="false">Abril Fatface</string>
+    <string name="font_name_shrikhand" translatable="false">Shrikhand</string>
+    <string name="font_name_gloock" translatable="false">Gloock</string>
+    <string name="font_name_caveat_brush" translatable="false">Caveat Brush</string>
+    <string name="font_name_londrina" translatable="false">Londrina Solid</string>
+    <string name="font_name_gochi" translatable="false">Gochi Hand</string>
+    <string name="font_name_mansalva" translatable="false">Mansalva</string>
+    <string name="font_name_sedgwick" translatable="false">Sedgwick Ave Display</string>
+    <string name="font_name_doodle" translatable="false">Noto Emoji</string>
+    <string name="layer_hour_tens">Hour, first digit</string>
+    <string name="layer_hour_ones">Hour, second digit</string>
+    <string name="layer_minute_tens">Minute, first digit</string>
+    <string name="layer_minute_ones">Minute, second digit</string>
+    <string name="layer_hand_hour">Hour hand</string>
+    <string name="layer_hand_minute">Minute hand</string>
+    <string name="report_installed">Installed: %1$s</string>
+    <string name="report_rom">ROM: %1$s, patch %2$s</string>
+    <string name="report_fingerprint">Fingerprint: %1$s</string>
+    <string name="report_uptime">SystemUI uptime: %1$d s</string>
+    <string name="report_module_loaded">Module loaded: %1$s (build installed %2$s)</string>
+    <string name="report_hooked_framework">Hooked by: %1$s</string>
+    <string name="report_frame_large">Large frame: x %1$.3f, y %2$.3f, w %3$.3f</string>
+    <string name="report_frame_small">Small frame: x %1$.3f, y %2$.3f, w %3$.3f</string>
+    <string name="report_section_diagnosis">Diagnosis</string>
+    <string name="report_section_device">App and device</string>
+    <string name="report_section_systemui">SystemUI</string>
+    <string name="report_section_probes">Probes</string>
+    <string name="report_section_signals">Signals</string>
+    <string name="report_section_counters">Hook counters</string>
+    <string name="report_section_state">Clock state</string>
+    <string name="report_section_errors">Errors</string>
+    <string name="report_section_log">Recent log</string>
+    <string name="diag_ok">No problems detected</string>
+    <string name="diag_no_framework">Xposed framework service not connected to the app; module may be disabled</string>
+    <string name="diag_not_scoped">SystemUI is not in the module scope</string>
+    <string name="diag_no_report">No reply from SystemUI: module not loaded there; enable it, scope SystemUI, restart SystemUI</string>
+    <string name="diag_stale">SystemUI runs an older module build (%1$s, current %2$s); restart SystemUI</string>
+    <string name="diag_disabled">Custom clock is turned off in settings</string>
+    <string name="diag_no_adapter">No clock adapter matches this SystemUI build; see Probes</string>
+    <string name="diag_signal_missing">Signal %1$s unavailable: %2$s</string>
+    <string name="diag_impact_size">large and small clock switching will not follow SystemUI</string>
+    <string name="diag_impact_progress">wake, sleep and AOD animations will not run</string>
+    <string name="diag_impact_unknown">feature degraded</string>
+    <string name="diag_not_bound">Clock hooks have not fired since SystemUI started; show the lockscreen, then refresh</string>
+    <string name="diag_not_attached">Clock view is not attached to the lockscreen</string>
+    <plurals name="diag_errors">
+        <item quantity="one">%1$d hook error; see Errors</item>
+        <item quantity="other">%1$d hook errors; see Errors</item>
+    </plurals>
+    <string name="action_save_report">Save report</string>
+    <string name="action_saving">Saving</string>
+    <string name="action_saved">Saved</string>
+    <string name="action_save_failed">Save failed</string>
+    <string name="category_expressive">Expressive</string>
+    <string name="category_artistic">Artistic</string>
+    <string name="category_playful">Playful</string>
+    <string name="category_analog">Analog</string>
+    <string name="category_elegant">Elegant</string>
+    <string name="category_classic">Classic</string>
+    <string name="category_graphic">Graphic</string>
+    <string name="category_digital">Digital</string>
+    <string name="category_other">Other</string>
+    <string name="layer_weather_temp">Temperature</string>
+    <string name="layer_weather_icon">Weather icon</string>
+    <string name="layer_weather_condition">Condition</string>
+    <string name="layer_weather_high_low">High and low</string>
+    <string name="layer_weather_humidity">Humidity</string>
+    <string name="layer_weather_wind">Wind</string>
+    <string name="layer_weather_location">Location</string>
+    <string name="layer_battery_level">Battery</string>
+    <string name="layer_battery_icon">Battery icon</string>
+    <string name="layer_steps">Steps</string>
+    <string name="layer_data_usage">Data usage</string>
+    <string name="layer_tile">Tile</string>
+    <string name="layer_card">Background</string>
+    <string name="layer_gauge">Gauge</string>
+    <string name="tile_wifi">Wi-Fi</string>
+    <string name="tile_bluetooth">Bluetooth</string>
+    <string name="tile_flashlight">Flashlight</string>
+    <string name="tile_hotspot">Hotspot</string>
+    <string name="tile_mobile_data">Mobile data</string>
+    <string name="tile_ringer">Ringer</string>
+    <string name="tile_dnd">Do Not Disturb</string>
+    <string name="tile_media">Play/pause</string>
+    <string name="tile_media_previous">Previous track</string>
+    <string name="tile_media_next">Next track</string>
+    <string name="font_name_symbols">Material Symbols</string>
+    <string name="weather_clear">Clear</string>
+    <string name="weather_mostly_clear">Mostly clear</string>
+    <string name="weather_partly_cloudy">Partly cloudy</string>
+    <string name="weather_mostly_cloudy">Mostly cloudy</string>
+    <string name="weather_cloudy">Cloudy</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_freezing_rain">Freezing rain</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_heavy_rain">Heavy rain</string>
+    <string name="weather_showers">Showers</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_snow_showers">Snow showers</string>
+    <string name="weather_sleet">Sleet</string>
+    <string name="weather_hail">Hail</string>
+    <string name="weather_thunderstorm">Thunderstorm</string>
+    <string name="weather_windy">Windy</string>
+    <string name="weather_storm">Storm</string>
+    <string name="weather_unknown">Unknown</string>
+    <string name="kind_clock">Clock</string>
+    <string name="kind_widgets">Widgets</string>
+    <string name="category_mine">Created by you</string>
+    <string name="category_minimal">Minimal</string>
+    <string name="category_glass">Glass</string>
+    <string name="category_solid">Solid</string>
+    <string name="category_bold">Bold</string>
+    <string name="category_status">Status</string>
+    <string name="category_controls">Controls</string>
+    <string name="category_activity">Activity</string>
+    <string name="action_delete">Delete</string>
+    <string name="face_copy_name">%1$s copy</string>
+    <string name="face_actions_preset">Save a copy to Created by you and make it yours.</string>
+    <string name="face_actions_mine">Created by you. Duplicate it or remove it.</string>
+    <string name="action_remove">Remove</string>
+    <string name="category_inline">Inline</string>
+    <string name="label_shape">Shape</string>
+    <string name="label_corners">Corners</string>
+    <string name="shape_round">Round</string>
+    <string name="shape_rounded">Rounded</string>
+    <string name="shape_square">Square</string>
+    <string name="label_thickness">Thickness</string>
+    <string name="section_weather">Weather</string>
+    <string name="weather_provider">Source</string>
+    <string name="weather_open_meteo">Open-Meteo</string>
+    <string name="weather_open_weather_map">OpenWeatherMap</string>
+    <string name="weather_api_key">OpenWeatherMap API key</string>
+    <string name="weather_units">Units</string>
+    <string name="weather_celsius">°C</string>
+    <string name="weather_fahrenheit">°F</string>
+    <string name="weather_interval">Update every</string>
+    <string name="weather_hours">%1$d h</string>
+    <string name="weather_updating">Updating…</string>
+    <string name="weather_no_location">No location yet, turn on location</string>
+    <string name="weather_no_network">No internet connection</string>
+    <string name="weather_busy">Weather service busy, retrying soon</string>
+    <string name="weather_updated">Updated %1$s</string>
+    <string name="weather_updated_at">Updated %1$s · %2$s</string>
+    <string name="weather_waiting">Waiting for first update</string>
+    <string name="weather_location">Location</string>
+    <string name="weather_location_auto">Current</string>
+    <string name="weather_location_custom">City</string>
+    <string name="weather_city">Search a city</string>
+    <string name="weather_city_not_found">City not found, try another name</string>
+    <string name="category_small">Small</string>
+    <string name="category_medium">Medium</string>
+    <string name="toggle_off">Off</string>
+    <string name="toggle_on">On</string>
+    <string name="label_visibility">Visibility</string>
+    <string name="visibility_visible">Visible</string>
+    <string name="visibility_hidden">Hidden</string>
+    <string name="label_align">Align</string>
+    <string name="label_align_content">Align content</string>
+    <string name="section_depth">Depth effect</string>
+    <string name="depth_switch">Use depth effect</string>
+    <string name="depth_layer_wallpaper">Wallpaper</string>
+    <string name="depth_layer_clock">Clock</string>
+    <string name="depth_layer_subject">Subject</string>
+    <string name="depth_layer_widgets">Widgets</string>
+    <string name="weather_live">Live weather</string>
+    <string name="settings_weather_state">%1$s · %2$s</string>
+    <string name="depth_summary">Wallpaper subject stays in front of the clock</string>
+    <string name="depth_widgets_front">Widgets in front</string>
+    <string name="depth_widgets_front_summary">Only the clock goes behind the subject</string>
+    <string name="depth_opacity">Subject opacity</string>
+    <string name="percent_value">%1$d%%</string>
+    <string name="status_depth_model">Depth model</string>
+    <string name="depth_model_checking">Checking</string>
+    <string name="depth_model_ready">Ready</string>
+    <string name="depth_model_downloading">Downloading</string>
+    <string name="depth_model_missing">Not downloaded</string>
+    <string name="depth_model_unavailable">Needs Play services</string>
+    <string name="about_source">Source code</string>
+    <string name="layer_image">Image</string>
+    <string name="layer_app_widget">App widget</string>
+    <string name="layer_smartspace">Smartspacer</string>
+    <string name="smartspacer_missing">Smartspacer isn\'t installed</string>
+    <string name="smartspacer_dialog_title">Set up Smartspacer</string>
+    <string name="smartspacer_dialog_message">At a Glance cards come from Smartspacer, a free app.</string>
+    <string name="smartspacer_step_install">Download and install Smartspacer</string>
+    <string name="smartspacer_step_cards">Open it and pick your lockscreen cards</string>
+    <string name="smartspacer_step_add">Come back and add this element again</string>
+    <string name="smartspacer_step_allow">Lock your phone and tap Allow on the card</string>
+    <string name="smartspacer_dialog_confirm">Download</string>
+    <string name="action_smartspacer_settings">Smartspacer settings</string>
+    <string name="app_widgets_title">App widgets</string>
+    <string name="app_widgets_empty">No app widgets installed</string>
+    <string name="app_widget_cells">%1$d × %2$d</string>
+    <string name="action_widget_settings">Widget settings</string>
+    <string name="app_widget_setup_skipped">Widget added without setup</string>
+    <string name="app_widget_aod_hidden">App widgets stay hidden on the always-on display</string>
+    <string name="app_widget_no_settings">This widget has no settings</string>
+    <string name="label_content">Text</string>
+    <string name="text_hint">Type something</string>
+    <string name="default_text">Hello</string>
+    <string name="color_solid">Solid</string>
+    <string name="color_gradient">Gradient</string>
+    <string name="label_order">Order</string>
+    <string name="order_back">Back</string>
+    <string name="order_front">Front</string>
+    <string name="label_elements">Elements</string>
+    <string name="label_format">Format</string>
+    <string name="label_source">Source</string>
+    <string name="date_format_hint">EEE d MMM</string>
+    <string name="element_hands">Hands</string>
+    <string name="element_ring">Ring</string>
+    <string name="element_bar">Bar</string>
+    <string name="order_backward">Backward</string>
+    <string name="order_forward">Forward</string>
+    <string name="order_position">%1$d of %2$d</string>
+    <string name="panel_item">Item</string>
+    <string name="panel_element">Element</string>
+    <string name="action_replace">Replace</string>
+    <string name="label_aspect">Aspect</string>
+    <string name="aspect_original">Original</string>
+    <string name="label_aod_visibility">In AOD</string>
+    <string name="label_aod_color">AOD color</string>
+    <string name="aod_dim">Dim</string>
+    <string name="aod_color_full">Color</string>
+    <string name="aod_color_mono">Monochrome</string>
+    <string name="token_day">Day</string>
+    <string name="text_tokens_hint">Tap to insert live values. Any date pattern works in braces, like {HH:mm}.</string>
+    <string name="element_icon">Icon</string>
+    <string name="label_icon_style">Style</string>
+    <string name="icon_filled">Filled</string>
+    <string name="icon_outlined">Outlined</string>
+    <string name="icons_activity">Activity</string>
+    <string name="icons_daily">Daily</string>
+    <string name="icons_nature">Nature</string>
+    <string name="icons_symbols">Symbols</string>
+    <string name="icons_status">Status</string>
+    <string name="action_add_element">Add element</string>
+    <string name="element_group_basic">Basic</string>
+    <string name="element_group_time">Time</string>
+    <string name="element_group_data">Live data</string>
+    <string name="action_duplicate">Duplicate</string>
+    <string name="label_stretch">Stretch height</string>
+    <string name="choose_icon">Choose icon</string>
+    <string name="search_icons">Search icons</string>
+    <string name="no_icons">No icons found</string>
+    <string name="action_change">Change</string>
+    <string name="label_stretch_x">Stretch width</string>
+    <string name="depth_status_waiting">Lock your phone once to capture the wallpaper</string>
+    <string name="depth_status_preparing">Downloading the subject model</string>
+    <string name="depth_status_extracting">Finding the subject</string>
+    <string name="depth_status_ready">Subject ready</string>
+    <string name="depth_status_no_subject">No clear subject in this wallpaper</string>
+    <string name="depth_status_unavailable">Needs Google Play services</string>
+    <string name="action_retry">Retry</string>
+    <string name="label_border">Border</string>
+    <string name="label_border_width">Border width</string>
+    <string name="gradient_angle">Angle</string>
+    <string name="action_export">Export</string>
+    <string name="action_import">Import</string>
+    <string name="section_presets">Presets</string>
+    <string name="presets_none">Nothing created by you yet</string>
+    <plurals name="presets_count">
+        <item quantity="one">%1$d preset created by you</item>
+        <item quantity="other">%1$d presets created by you</item>
+    </plurals>
+    <string name="export_summary">Share your presets as a file</string>
+    <string name="import_summary">Add presets from a file</string>
+    <string name="export_dialog_title">Export presets</string>
+    <string name="export_dialog_message">Pick the presets to save in one file.</string>
+    <string name="export_empty">Nothing created by you yet.</string>
+    <string name="action_select_all">Select all</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_export_count">Export %1$d</string>
+    <string name="import_dialog_title">Import presets</string>
+    <string name="import_dialog_message">Pick the presets to add.</string>
+    <string name="action_import_count">Import %1$d</string>
+    <string name="action_close">Close</string>
+    <string name="transfer_exported_title">Presets exported</string>
+    <string name="transfer_exported_message">Open the file on any device to import them.</string>
+    <string name="transfer_imported_title">Presets imported</string>
+    <plurals name="transfer_imported_message">
+        <item quantity="one">%1$d preset added to Created by you.</item>
+        <item quantity="other">%1$d presets added to Created by you.</item>
+    </plurals>
+    <string name="transfer_failed_title">Something went wrong</string>
+    <string name="transfer_save_failed">Could not save the file.</string>
+    <string name="transfer_read_failed">Could not read the file.</string>
+    <string name="transfer_not_preset_file">This is not an Thunder Lock Styles presets file.</string>
+    <string name="transfer_unsupported">This file needs a newer version of the app.</string>
+    <string name="transfer_damaged">This file is damaged or was changed.</string>
+    <string name="save_preset_title">Save as preset</string>
+    <string name="save_preset_message">Adds a copy to Created by you.</string>
+    <string name="save_preset_hint">Preset name</string>
+    <string name="action_about">About</string>
+    <string name="action_more">More options</string>
+    <string name="about_support">Buy me a coffee</string>
+    <string name="support_url" translatable="false">https://buymeacoffee.com/drdisagree</string>
+    <string name="menu_save_preset">Save as preset</string>
+    <string name="menu_update_preset">Update preset</string>
+    <string name="menu_style_name">My style</string>
+    <string name="layer_spacer">Spacer</string>
+    <string name="label_shadow">Shadow</string>
+    <string name="token_words">In words</string>
+    <string name="token_fuzzy">Fuzzy time</string>
+    <string name="category_words">Words</string>
+    <string name="action_show_guides">Show guides</string>
+    <string name="action_hide_guides">Hide guides</string>
+    <string name="mine_empty_title">Nothing saved yet</string>
+    <string name="mine_empty">Save your lockscreen from the ⋮ menu to reuse it anytime</string>
+    <string name="about_tagline">Animated, morphing lockscreen clocks you build yourself.</string>
+    <string name="about_source_hint">Read it on GitHub</string>
+    <string name="about_support_hint">Support development</string>
+    <string name="about_licenses_hint">Open source notices</string>
+    <string name="about_footer">Free and open source · GPL-3.0</string>
+    <string name="choose_font">Choose font</string>
+    <string name="fonts_yours">Your fonts</string>
+    <string name="fonts_builtin">Built-in</string>
+    <string name="font_sample" translatable="false">ABC abc 123</string>
+    <string name="action_add_font">Add your font</string>
+    <string name="font_add_hint">TTF or OTF file</string>
+    <string name="font_add_failed">That file isn\'t a supported font</string>
+    <string name="font_custom_name">Custom font</string>
+    <string name="label_leading_zero">Leading zero</string>
+    <string name="token_words_24">24h in words</string>
+    <string name="token_hour_word">Hour word</string>
+    <string name="token_minute_word">Minute word</string>
+    <string name="token_fuzzy_lead">Fuzzy phrase</string>
+    <string name="token_fuzzy_hour">Fuzzy hour</string>
+    <string name="words_language" comment="ISO 639-1 code of this translation; numbers in fuzzy phrases are spelled in this language">en</string>
+    <string name="words_hundred" comment="Said after a whole 24-hour time, e.g. sixteen hundred">hundred</string>
+    <string name="fuzzy_oclock" comment="%1$s = hour in words">%1$s o\'clock</string>
+    <string name="fuzzy_past" comment="%1$s = minutes in words, %2$s = hour in words">%1$s past %2$s</string>
+    <string name="fuzzy_to" comment="%1$s = minutes in words, %2$s = next hour in words">%1$s to %2$s</string>
+    <string name="fuzzy_quarter_past" comment="%1$s = hour in words">quarter past %1$s</string>
+    <string name="fuzzy_half_past" comment="%1$s = hour in words">half past %1$s</string>
+    <string name="fuzzy_quarter_to" comment="%1$s = next hour in words">quarter to %1$s</string>
+    <string name="fuzzy_lead_past" comment="%1$s = minutes in words">%1$s past</string>
+    <string name="fuzzy_lead_to" comment="%1$s = minutes in words">%1$s to</string>
+    <string name="fuzzy_lead_quarter_past">quarter past</string>
+    <string name="fuzzy_lead_half_past">half past</string>
+    <string name="fuzzy_lead_quarter_to">quarter to</string>
+    <string name="layer_alarm_time">Next alarm</string>
+    <string name="layer_alarm_icon">Alarm icon</string>
+    <string name="layer_charge_status">Charging status</string>
+    <string name="layer_charge_icon">Charging icon</string>
+    <string name="data_charging">Charging</string>
+    <string name="data_charged">Charged</string>
+    <string name="data_charging_left" comment="%1$s = time until full, e.g. 1 h 20 min">Charging · %1$s left</string>
+    <string name="data_hours_minutes" comment="%1$d = hours, %2$d = minutes">%1$d h %2$d min</string>
+    <string name="data_minutes" comment="%1$d = minutes">%1$d min</string>
+    <string name="token_alarm">Alarm</string>
+    <string name="token_charging">Charging</string>
+    <string name="data_no_alarm">No alarm</string>
+    <string name="data_not_charging">Not charging</string>
+    <string name="label_when_no_alarm">When no alarm is set</string>
+    <string name="label_when_unplugged">When unplugged</string>
+    <string name="idle_keep">Keep visible</string>
+    <string name="idle_hide">Hide widget</string>
+    <string name="label_when_idle">When unavailable</string>
+    <string name="layer_sun_time">Sunrise / sunset</string>
+    <string name="layer_sun_label">Sun event</string>
+    <string name="layer_sun_icon">Sun icon</string>
+    <string name="layer_uv">UV index</string>
+    <string name="layer_hourly_temp">Hourly temperature</string>
+    <string name="layer_hourly_icon">Hourly icon</string>
+    <string name="layer_hourly_time">Hourly time</string>
+    <string name="data_sunrise">Sunrise</string>
+    <string name="data_sunset">Sunset</string>
+    <string name="data_uv" comment="%1$s = UV index number">UV %1$s</string>
+    <string name="label_hours_ahead">Hours ahead</string>
+    <string name="hours_ahead" comment="%1$d = hours from now">+%1$d h</string>
+    <string name="token_sun">Sun</string>
+    <string name="token_uv">UV</string>
+    <string name="layer_media_title">Song title</string>
+    <string name="layer_media_artist">Artist</string>
+    <string name="layer_media_icon">Media icon</string>
+    <string name="layer_media_art">Album art</string>
+    <string name="layer_lyrics">Lyrics</string>
+    <string name="layer_lyrics_next">Next lyric line</string>
+    <string name="label_when_no_lyrics">When there are no lyrics</string>
+    <string name="label_word_highlight">Word highlight</string>
+    <string name="setting_lyrics_online">Online lyrics</string>
+    <string name="setting_lyrics_online_summary">Find synced lyrics on lrcmux and LRCLIB</string>
+    <string name="lyrics_from_player">Lyrics from the player</string>
+    <string name="lyrics_found_online">Lyrics found online</string>
+    <string name="lyrics_other_length">Song length differs, timing may be off</string>
+    <string name="lyrics_not_found">No lyrics found</string>
+    <string name="lyrics_hidden">Lyrics hidden for this song</string>
+    <string name="lyrics_in_sync">In sync</string>
+    <string name="lyrics_early">%1$s s early</string>
+    <string name="lyrics_late">%1$s s late</string>
+    <string name="lyrics_timing">Timing</string>
+    <string name="lyrics_show_earlier">Show lyrics earlier</string>
+    <string name="lyrics_show_later">Show lyrics later</string>
+    <string name="lyrics_hide">Hide lyrics</string>
+    <string name="lyrics_show">Show lyrics</string>
+    <string name="lyrics_reset">Reset</string>
+    <string name="lyrics_network_blocked">Lyrics can\'t load on this ROM</string>
+    <string name="lyrics_network_blocked_summary">SystemUI has no internet here</string>
+    <string name="lyrics_network_failed">Couldn\'t apply. Check root access</string>
+    <string name="lyrics_network_allow">Allow network</string>
+    <string name="lyrics_network_applying">Applying</string>
+    <string name="lyrics_network_allowed">SystemUI network allowed</string>
+    <string name="lyrics_network_allowed_summary">Re-applied after every reboot</string>
+    <string name="lyrics_network_stop">Stop re-applying</string>
+    <string name="lyrics_network_dialog_title">Allow SystemUI network?</string>
+    <string name="lyrics_network_dialog_message">This ROM blocks SystemUI from the internet, so online lyrics can\'t load. Thunder Lock Styles can use root to change the SELinux policy and give SystemUI network access. It\'s re-applied after every reboot until you stop it.</string>
+    <string name="lyrics_network_dialog_confirm">Allow</string>
+    <string name="lyrics_pinned">Chosen version</string>
+    <string name="lyrics_versions">Versions</string>
+    <string name="lyrics_versions_title">Lyrics versions</string>
+    <string name="lyrics_versions_auto">Automatic</string>
+    <string name="lyrics_versions_auto_summary">Best match for this song</string>
+    <string name="lyrics_versions_searching">Searching</string>
+    <string name="lyrics_versions_none">No versions found</string>
+    <string name="lyrics_versions_failed">Couldn\'t reach the lyrics services</string>
+    <string name="lyrics_version_length">%1$d:%2$02d</string>
+    <string name="lyrics_same_length">Same length</string>
+    <string name="lyrics_longer">%1$d s longer</string>
+    <string name="lyrics_shorter">%1$d s shorter</string>
+    <string name="license_lyricon">Lyricon subscriber</string>
+    <string name="license_superlyric">SuperLyricApi</string>
+    <string name="sample_lyric">Every word lights up in time</string>
+    <string name="sample_lyric_next">Right on the beat</string>
+    <string name="layer_notification_count">Notification count</string>
+    <string name="layer_notification_icon">Notification icon</string>
+    <string name="data_no_media">Nothing playing</string>
+    <string name="data_no_lyrics">No lyrics</string>
+    <string name="label_when_no_media">When nothing is playing</string>
+    <string name="label_when_no_notifications">When there are no notifications</string>
+    <string name="token_song">Song</string>
+    <string name="token_notifications">Notifications</string>
+    <string name="sample_track">Song title</string>
+    <string name="sample_artist">Artist</string>
+    <string name="layer_event_title">Next event</string>
+    <string name="layer_event_time">Event time</string>
+    <string name="layer_event_icon">Event icon</string>
+    <string name="data_no_events">No upcoming events</string>
+    <string name="data_all_day">All day</string>
+    <string name="data_happening_now">Now</string>
+    <string name="data_in_minutes" comment="%1$d = minutes until the event starts">In %1$d min</string>
+    <string name="data_tomorrow" comment="%1$s = time or All day">Tomorrow %1$s</string>
+    <string name="label_when_no_events">When there are no events</string>
+    <string name="layer_bluetooth_name">Bluetooth device</string>
+    <string name="layer_bluetooth_level">Bluetooth battery</string>
+    <string name="layer_bluetooth_icon">Bluetooth device icon</string>
+    <string name="data_no_device">Not connected</string>
+    <string name="label_when_no_device">When no device is connected</string>
+    <string name="label_device">Device</string>
+    <string name="bluetooth_slot" comment="%1$d = connected device order">Device %1$d</string>
+    <string name="label_battery_part">Battery</string>
+    <string name="bluetooth_part_main">Main</string>
+    <string name="bluetooth_part_left">Left</string>
+    <string name="bluetooth_part_right">Right</string>
+    <string name="bluetooth_part_case">Case</string>
+    <string name="sample_earbuds">Earbuds</string>
+    <string name="sample_watch">Watch</string>
+    <string name="sample_keyboard">Keyboard</string>
+    <string name="token_event">Event</string>
+    <string name="sample_event">Event title</string>
+    <string name="label_max_width">Max width</string>
+    <string name="label_overflow">When text doesn\'t fit</string>
+    <string name="overflow_ellipsis">Cut off</string>
+    <string name="overflow_shrink">Shrink</string>
+    <string name="overflow_wrap">Wrap</string>
+    <string name="overflow_marquee">Scroll</string>
+    <string name="overflow_follow">Follow singing</string>
+    <string name="action_group_items">Group with…</string>
+    <string name="action_ungroup">Ungroup</string>
+    <string name="action_remove_from_group">Remove from group</string>
+    <string name="action_group_count" comment="%1$d = selected items">Group (%1$d)</string>
+    <string name="grouping_hint">Tap items to group</string>
+    <string name="group_name">Group</string>
+    <string name="label_group">Group</string>
+    <string name="action_add_items">Add items</string>
+</resources>

@@ -1,0 +1,135 @@
+{
+  "name": "Bluetooth",
+  "category": "small",
+  "span": 1,
+  "layers": [
+    {
+      "id": "bg",
+      "type": "CARD",
+      "color": "#E61C1C1E",
+      "effect": "SOLID",
+      "aspect": 1.0,
+      "radius": 0.5,
+      "sleepStyle": "HIDE",
+      "weight": 500,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE"
+    },
+    {
+      "id": "ring",
+      "type": "GAUGE",
+      "format": "bluetooth:1",
+      "color": "#FFFFFF",
+      "aspect": 1.0,
+      "strokeWidth": 0.1,
+      "weight": 500,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "dicon",
+      "type": "BLUETOOTH_ICON",
+      "format": "1",
+      "font": "",
+      "color": "#FFFFFF",
+      "weight": 500,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "level",
+      "type": "BLUETOOTH_LEVEL",
+      "format": "1",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 600,
+      "color": "#FFFFFF",
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    }
+  ],
+  "large": {
+    "stack": {
+      "width": 0.171,
+      "height": 0.171,
+      "children": [
+        {
+          "layer": "bg",
+          "size": 0.171,
+          "anchor": "CENTER"
+        },
+        {
+          "layer": "ring",
+          "size": 0.135,
+          "anchor": "CENTER"
+        },
+        {
+          "column": {
+            "gap": 0.0018,
+            "align": "CENTER",
+            "children": [
+              {
+                "layer": "dicon",
+                "size": 0.036
+              },
+              {
+                "layer": "level",
+                "size": 0.027
+              }
+            ]
+          },
+          "anchor": "CENTER"
+        }
+      ]
+    },
+    "x": 0.5,
+    "anchor": "CENTER"
+  },
+  "small": {
+    "stack": {
+      "width": 0.106,
+      "height": 0.106,
+      "children": [
+        {
+          "layer": "bg",
+          "size": 0.106,
+          "anchor": "CENTER"
+        },
+        {
+          "layer": "ring",
+          "size": 0.0837,
+          "anchor": "CENTER"
+        },
+        {
+          "column": {
+            "gap": 0.0011,
+            "align": "CENTER",
+            "children": [
+              {
+                "layer": "dicon",
+                "size": 0.0223
+              },
+              {
+                "layer": "level",
+                "size": 0.0167
+              }
+            ]
+          },
+          "anchor": "CENTER"
+        }
+      ]
+    },
+    "x": 0.0225,
+    "anchor": "START"
+  }
+}

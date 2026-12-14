@@ -1,0 +1,327 @@
+{
+  "name": "Bluetooth devices",
+  "category": "medium",
+  "span": 2,
+  "layers": [
+    {
+      "id": "bg",
+      "type": "CARD",
+      "color": "#E61C1C1E",
+      "effect": "SOLID",
+      "aspect": 2.1842,
+      "radius": 0.3,
+      "sleepStyle": "HIDE",
+      "weight": 500,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE"
+    },
+    {
+      "id": "dicon1",
+      "type": "BLUETOOTH_ICON",
+      "format": "1",
+      "font": "",
+      "color": "#FFFFFF",
+      "weight": 500,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "name1",
+      "type": "BLUETOOTH_NAME",
+      "format": "1",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 500,
+      "color": "#FFFFFF",
+      "maxEms": 9.5,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "level1",
+      "type": "BLUETOOTH_LEVEL",
+      "format": "1",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 600,
+      "color": "#FFFFFF",
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "dicon2",
+      "type": "BLUETOOTH_ICON",
+      "format": "2",
+      "font": "",
+      "color": "#FFFFFF",
+      "weight": 500,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "name2",
+      "type": "BLUETOOTH_NAME",
+      "format": "2",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 500,
+      "color": "#FFFFFF",
+      "maxEms": 9.5,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "level2",
+      "type": "BLUETOOTH_LEVEL",
+      "format": "2",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 600,
+      "color": "#FFFFFF",
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "dicon3",
+      "type": "BLUETOOTH_ICON",
+      "format": "3",
+      "font": "",
+      "color": "#FFFFFF",
+      "weight": 500,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "name3",
+      "type": "BLUETOOTH_NAME",
+      "format": "3",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 500,
+      "color": "#FFFFFF",
+      "maxEms": 9.5,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "level3",
+      "type": "BLUETOOTH_LEVEL",
+      "format": "3",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 600,
+      "color": "#FFFFFF",
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    }
+  ],
+  "large": {
+    "stack": {
+      "width": 0.3735,
+      "height": 0.171,
+      "children": [
+        {
+          "layer": "bg",
+          "size": 0.3735,
+          "anchor": "CENTER"
+        },
+        {
+          "row": {
+            "gap": 0.009,
+            "align": "CENTER",
+            "children": [
+              {
+                "layer": "dicon1",
+                "size": 0.03
+              },
+              {
+                "layer": "name1",
+                "size": 0.021
+              }
+            ]
+          },
+          "anchor": "START",
+          "x": 0.0234,
+          "y": -0.044
+        },
+        {
+          "layer": "level1",
+          "size": 0.021,
+          "anchor": "END",
+          "x": -0.0234,
+          "y": -0.044
+        },
+        {
+          "row": {
+            "gap": 0.009,
+            "align": "CENTER",
+            "children": [
+              {
+                "layer": "dicon2",
+                "size": 0.03
+              },
+              {
+                "layer": "name2",
+                "size": 0.021
+              }
+            ]
+          },
+          "anchor": "START",
+          "x": 0.0234,
+          "y": 0.0
+        },
+        {
+          "layer": "level2",
+          "size": 0.021,
+          "anchor": "END",
+          "x": -0.0234,
+          "y": 0.0
+        },
+        {
+          "row": {
+            "gap": 0.009,
+            "align": "CENTER",
+            "children": [
+              {
+                "layer": "dicon3",
+                "size": 0.03
+              },
+              {
+                "layer": "name3",
+                "size": 0.021
+              }
+            ]
+          },
+          "anchor": "START",
+          "x": 0.0234,
+          "y": 0.044
+        },
+        {
+          "layer": "level3",
+          "size": 0.021,
+          "anchor": "END",
+          "x": -0.0234,
+          "y": 0.044
+        }
+      ]
+    },
+    "x": 0.5,
+    "anchor": "CENTER"
+  },
+  "small": {
+    "stack": {
+      "width": 0.2315,
+      "height": 0.106,
+      "children": [
+        {
+          "layer": "bg",
+          "size": 0.2315,
+          "anchor": "CENTER"
+        },
+        {
+          "row": {
+            "gap": 0.0056,
+            "align": "CENTER",
+            "children": [
+              {
+                "layer": "dicon1",
+                "size": 0.0186
+              },
+              {
+                "layer": "name1",
+                "size": 0.013
+              }
+            ]
+          },
+          "anchor": "START",
+          "x": 0.0145,
+          "y": -0.0273
+        },
+        {
+          "layer": "level1",
+          "size": 0.013,
+          "anchor": "END",
+          "x": -0.0145,
+          "y": -0.0273
+        },
+        {
+          "row": {
+            "gap": 0.0056,
+            "align": "CENTER",
+            "children": [
+              {
+                "layer": "dicon2",
+                "size": 0.0186
+              },
+              {
+                "layer": "name2",
+                "size": 0.013
+              }
+            ]
+          },
+          "anchor": "START",
+          "x": 0.0145,
+          "y": 0.0
+        },
+        {
+          "layer": "level2",
+          "size": 0.013,
+          "anchor": "END",
+          "x": -0.0145,
+          "y": 0.0
+        },
+        {
+          "row": {
+            "gap": 0.0056,
+            "align": "CENTER",
+            "children": [
+              {
+                "layer": "dicon3",
+                "size": 0.0186
+              },
+              {
+                "layer": "name3",
+                "size": 0.013
+              }
+            ]
+          },
+          "anchor": "START",
+          "x": 0.0145,
+          "y": 0.0273
+        },
+        {
+          "layer": "level3",
+          "size": 0.013,
+          "anchor": "END",
+          "x": -0.0145,
+          "y": 0.0273
+        }
+      ]
+    },
+    "x": 0.0225,
+    "anchor": "START"
+  }
+}

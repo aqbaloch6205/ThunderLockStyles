@@ -1,0 +1,434 @@
+{
+  "name": "Earbuds",
+  "category": "medium",
+  "span": 2,
+  "layers": [
+    {
+      "id": "bg",
+      "type": "CARD",
+      "color": "#E61C1C1E",
+      "effect": "SOLID",
+      "aspect": 2.1842,
+      "radius": 0.3,
+      "sleepStyle": "HIDE",
+      "weight": 500,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE"
+    },
+    {
+      "id": "dicon",
+      "type": "BLUETOOTH_ICON",
+      "format": "1L",
+      "font": "",
+      "color": "#FFFFFF",
+      "weight": 500,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "name",
+      "type": "BLUETOOTH_NAME",
+      "format": "1L",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 600,
+      "color": "#FFFFFF",
+      "maxEms": 12.0,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "ring_l",
+      "type": "GAUGE",
+      "format": "bluetooth:1L",
+      "color": "#FFFFFF",
+      "aspect": 1.0,
+      "strokeWidth": 0.1,
+      "weight": 500,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "level_l",
+      "type": "BLUETOOTH_LEVEL",
+      "format": "1L",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 600,
+      "color": "#FFFFFF",
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "label_l",
+      "type": "TEXT",
+      "format": "Left",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 500,
+      "color": "#A6FFFFFF",
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "ring_r",
+      "type": "GAUGE",
+      "format": "bluetooth:1R",
+      "color": "#FFFFFF",
+      "aspect": 1.0,
+      "strokeWidth": 0.1,
+      "weight": 500,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "level_r",
+      "type": "BLUETOOTH_LEVEL",
+      "format": "1R",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 600,
+      "color": "#FFFFFF",
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "label_r",
+      "type": "TEXT",
+      "format": "Right",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 500,
+      "color": "#A6FFFFFF",
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "ring_c",
+      "type": "GAUGE",
+      "format": "bluetooth:1C",
+      "color": "#FFFFFF",
+      "aspect": 1.0,
+      "strokeWidth": 0.1,
+      "weight": 500,
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "level_c",
+      "type": "BLUETOOTH_LEVEL",
+      "format": "1C",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 600,
+      "color": "#FFFFFF",
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    },
+    {
+      "id": "label_c",
+      "type": "TEXT",
+      "format": "Case",
+      "font": "res:google_sans_flex?opsz=144",
+      "weight": 500,
+      "color": "#A6FFFFFF",
+      "sleepWeight": 250,
+      "width": 100,
+      "height": 700,
+      "change": "FADE",
+      "sleepStyle": "THIN"
+    }
+  ],
+  "large": {
+    "stack": {
+      "width": 0.3735,
+      "height": 0.171,
+      "children": [
+        {
+          "layer": "bg",
+          "size": 0.3735,
+          "anchor": "CENTER"
+        },
+        {
+          "row": {
+            "gap": 0.0072,
+            "align": "CENTER",
+            "children": [
+              {
+                "layer": "dicon",
+                "size": 0.027
+              },
+              {
+                "layer": "name",
+                "size": 0.0216
+              }
+            ]
+          },
+          "anchor": "CENTER",
+          "y": -0.056
+        },
+        {
+          "row": {
+            "gap": 0.036,
+            "align": "START",
+            "children": [
+              {
+                "column": {
+                  "gap": 0.006,
+                  "align": "CENTER",
+                  "children": [
+                    {
+                      "stack": {
+                        "width": 0.072,
+                        "height": 0.072,
+                        "children": [
+                          {
+                            "layer": "ring_l",
+                            "size": 0.072,
+                            "anchor": "CENTER"
+                          },
+                          {
+                            "layer": "level_l",
+                            "size": 0.0185,
+                            "anchor": "CENTER"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "layer": "label_l",
+                      "size": 0.0162
+                    }
+                  ]
+                }
+              },
+              {
+                "column": {
+                  "gap": 0.006,
+                  "align": "CENTER",
+                  "children": [
+                    {
+                      "stack": {
+                        "width": 0.072,
+                        "height": 0.072,
+                        "children": [
+                          {
+                            "layer": "ring_r",
+                            "size": 0.072,
+                            "anchor": "CENTER"
+                          },
+                          {
+                            "layer": "level_r",
+                            "size": 0.0185,
+                            "anchor": "CENTER"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "layer": "label_r",
+                      "size": 0.0162
+                    }
+                  ]
+                }
+              },
+              {
+                "column": {
+                  "gap": 0.006,
+                  "align": "CENTER",
+                  "children": [
+                    {
+                      "stack": {
+                        "width": 0.072,
+                        "height": 0.072,
+                        "children": [
+                          {
+                            "layer": "ring_c",
+                            "size": 0.072,
+                            "anchor": "CENTER"
+                          },
+                          {
+                            "layer": "level_c",
+                            "size": 0.0185,
+                            "anchor": "CENTER"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "layer": "label_c",
+                      "size": 0.0162
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "anchor": "CENTER",
+          "y": 0.018
+        }
+      ]
+    },
+    "x": 0.5,
+    "anchor": "CENTER"
+  },
+  "small": {
+    "stack": {
+      "width": 0.2315,
+      "height": 0.106,
+      "children": [
+        {
+          "layer": "bg",
+          "size": 0.2315,
+          "anchor": "CENTER"
+        },
+        {
+          "row": {
+            "gap": 0.0045,
+            "align": "CENTER",
+            "children": [
+              {
+                "layer": "dicon",
+                "size": 0.0167
+              },
+              {
+                "layer": "name",
+                "size": 0.0134
+              }
+            ]
+          },
+          "anchor": "CENTER",
+          "y": -0.0347
+        },
+        {
+          "row": {
+            "gap": 0.0223,
+            "align": "START",
+            "children": [
+              {
+                "column": {
+                  "gap": 0.0037,
+                  "align": "CENTER",
+                  "children": [
+                    {
+                      "stack": {
+                        "width": 0.0446,
+                        "height": 0.0446,
+                        "children": [
+                          {
+                            "layer": "ring_l",
+                            "size": 0.0446,
+                            "anchor": "CENTER"
+                          },
+                          {
+                            "layer": "level_l",
+                            "size": 0.0115,
+                            "anchor": "CENTER"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "layer": "label_l",
+                      "size": 0.01
+                    }
+                  ]
+                }
+              },
+              {
+                "column": {
+                  "gap": 0.0037,
+                  "align": "CENTER",
+                  "children": [
+                    {
+                      "stack": {
+                        "width": 0.0446,
+                        "height": 0.0446,
+                        "children": [
+                          {
+                            "layer": "ring_r",
+                            "size": 0.0446,
+                            "anchor": "CENTER"
+                          },
+                          {
+                            "layer": "level_r",
+                            "size": 0.0115,
+                            "anchor": "CENTER"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "layer": "label_r",
+                      "size": 0.01
+                    }
+                  ]
+                }
+              },
+              {
+                "column": {
+                  "gap": 0.0037,
+                  "align": "CENTER",
+                  "children": [
+                    {
+                      "stack": {
+                        "width": 0.0446,
+                        "height": 0.0446,
+                        "children": [
+                          {
+                            "layer": "ring_c",
+                            "size": 0.0446,
+                            "anchor": "CENTER"
+                          },
+                          {
+                            "layer": "level_c",
+                            "size": 0.0115,
+                            "anchor": "CENTER"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "layer": "label_c",
+                      "size": 0.01
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "anchor": "CENTER",
+          "y": 0.0112
+        }
+      ]
+    },
+    "x": 0.0225,
+    "anchor": "START"
+  }
+}

@@ -1,0 +1,2 @@
+-dontwarn android.os.ServiceManager
+-keep class com.kieronquinn.app.smartspacer.sdk.** { *; }
