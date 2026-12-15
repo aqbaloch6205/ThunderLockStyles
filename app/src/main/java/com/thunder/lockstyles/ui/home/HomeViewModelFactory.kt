@@ -30,7 +30,16 @@ fun homeViewModelFactory(container: AppContainer): ViewModelProvider.Factory = v
             wallpaperLibrary = container.wallpaperLibrary,
             applyWallpaper = container.applyWallpaper,
             pendingEdit = container.pendingEdit,
-            screenLibrary = container.screenLibrary
+            screenLibrary = container.screenLibrary,
+            observeDepthSettings = container.observeDepthSettings,
+            observeDepthStatus = container.observeDepthStatus,
+            observeDepthModelDownload = container.observeDepthModelDownload,
+            setDepthEnabled = container.setDepthEnabled,
+            setDepthOpacity = container.setDepthOpacity,
+            setDepthCutout = container.setDepthCutout,
+            retryDepth = container.retryDepth,
+            startDepthModelDownload = container.startDepthModelDownload,
+            pauseDepthModelDownload = container.pauseDepthModelDownload
         )
     }
 }

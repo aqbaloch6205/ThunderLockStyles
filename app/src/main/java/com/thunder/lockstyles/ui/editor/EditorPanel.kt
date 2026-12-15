@@ -225,7 +225,6 @@ private fun EmptyHint(viewModel: EditorViewModel) {
                 modifier = Modifier.padding(top = 4.dp)
             )
         }
-        DepthSection(viewModel)
     }
 }
 

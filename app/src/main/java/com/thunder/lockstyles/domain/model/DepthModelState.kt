@@ -4,6 +4,7 @@ enum class DepthModelState {
     CHECKING,
     READY,
     DOWNLOADING,
+    PAUSED,
     MISSING,
     UNAVAILABLE
 }

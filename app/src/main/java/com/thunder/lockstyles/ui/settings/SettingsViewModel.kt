@@ -16,7 +16,13 @@ import com.thunder.lockstyles.domain.usecase.ClosePresetFileUseCase
 import com.thunder.lockstyles.domain.usecase.AllowLyricsNetworkUseCase
 import com.thunder.lockstyles.domain.usecase.ExportPresetsUseCase
 import com.thunder.lockstyles.domain.usecase.ImportPresetsUseCase
+import com.thunder.lockstyles.domain.usecase.ObserveDepthModelDownloadUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveDepthSettingsUseCase
+import com.thunder.lockstyles.domain.usecase.PauseDepthModelDownloadUseCase
+import com.thunder.lockstyles.domain.usecase.StartDepthModelDownloadUseCase
+import com.thunder.lockstyles.domain.model.DepthSettings
+import com.thunder.lockstyles.domain.model.DepthStatus
+import com.thunder.lockstyles.domain.model.ModelDownload
 import com.thunder.lockstyles.domain.usecase.ObserveDepthStatusUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveOwnPresetsUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveSettingsUseCase
@@ -89,6 +95,9 @@ class SettingsViewModel(
     private val setDepthOpacity: SetDepthOpacityUseCase,
     private val setDepthWidgetsFront: SetDepthWidgetsFrontUseCase,
     private val setDepthCutout: SetDepthCutoutUseCase,
+    observeDepthModelDownload: ObserveDepthModelDownloadUseCase,
+    private val startDepthModelDownload: StartDepthModelDownloadUseCase,
+    private val pauseDepthModelDownload: PauseDepthModelDownloadUseCase,
     observeOwnPresets: ObserveOwnPresetsUseCase,
     observeFaces: ObserveFacesUseCase,
     composePresetPreviews: ComposePresetPreviewsUseCase,
@@ -126,11 +135,11 @@ class SettingsViewModel(
         observeSettings(),
         observeWeather(),
         notFound,
-        combine(observeDepthSettings(), observeDepthStatus(), observeNowPlayingLyrics()) { depth, status, playing -> Triple(depth, status, playing) },
+        combine(observeDepthSettings(), observeDepthStatus(), observeNowPlayingLyrics(), observeDepthModelDownload()) { depth, status, playing, download -> DepthBundle(depth, status, playing, download) },
         combine(observeOwnPresets(), observeFaces(FaceKind.WEATHER), observeFaces(FaceKind.WIDGET)) { own, weathers, widgets ->
             own to composePresetPreviews(mapOf(FaceKind.CLOCK to own, FaceKind.WEATHER to weathers, FaceKind.WIDGET to widgets))
         }
-    ) { settings, weather, missing, (depth, depthStatus, playing), (own, previews) ->
+    ) { settings, weather, missing, DepthBundle(depth, depthStatus, playing, download), (own, previews) ->
         SettingsUiState(
             clockEnabled = settings.clockEnabled,
             burnInProtection = settings.burnInProtection,
@@ -144,6 +153,7 @@ class SettingsViewModel(
             locationNotFound = missing,
             depth = depth,
             depthStatus = depthStatus,
+            depthDownload = download,
             ownPresets = own,
             ownPreviews = previews,
             loaded = true
@@ -153,6 +163,10 @@ class SettingsViewModel(
     fun onDepthEnabledChange(enabled: Boolean) {
         viewModelScope.launch { setDepthEnabled(enabled) }
     }
+
+    fun onDepthModelDownload() = startDepthModelDownload()
+
+    fun onDepthModelPause() = pauseDepthModelDownload()
 
     fun onDepthRetry() {
         viewModelScope.launch { retryDepth() }
@@ -313,3 +327,10 @@ class SettingsViewModel(
 private const val CITY_DEBOUNCE_MS = 350L
 private const val CITY_MIN_LENGTH = 2
 
+
+private data class DepthBundle(
+    val depth: DepthSettings,
+    val status: DepthStatus,
+    val playing: NowPlayingLyrics?,
+    val download: ModelDownload
+)

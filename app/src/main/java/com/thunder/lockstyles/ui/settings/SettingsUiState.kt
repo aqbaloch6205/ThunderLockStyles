@@ -3,6 +3,7 @@ package com.thunder.lockstyles.ui.settings
 import com.thunder.lockstyles.domain.model.ClockFace
 import com.thunder.lockstyles.domain.model.DepthSettings
 import com.thunder.lockstyles.domain.model.DepthStatus
+import com.thunder.lockstyles.domain.model.ModelDownload
 import com.thunder.lockstyles.domain.model.FacePreset
 import com.thunder.lockstyles.domain.model.NowPlayingLyrics
 import com.thunder.lockstyles.domain.model.ThemeMode
@@ -22,6 +23,7 @@ data class SettingsUiState(
     val locationNotFound: Boolean = false,
     val depth: DepthSettings = DepthSettings(),
     val depthStatus: DepthStatus = DepthStatus.OFF,
+    val depthDownload: ModelDownload = ModelDownload(),
     val ownPresets: List<FacePreset> = emptyList(),
     val ownPreviews: Map<Int, ClockFace> = emptyMap(),
     val loaded: Boolean = false

@@ -18,7 +18,7 @@ android {
         applicationId = "com.thunder.lockstyles"
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
+        versionCode = 3
         versionName = "1.0.0"
         // The LG V60 is arm64 only; this keeps ONNX Runtime's native libraries (and the APK) small.
         ndk {

@@ -198,6 +198,17 @@ fun HomeScreen(
     val defaultText = stringResource(R.string.default_text)
     val elementNames = ElementKind.entries.associateWith { stringResource(elementLabel(it)) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val depthUi by viewModel.depthUi.collectAsStateWithLifecycle()
+    val depthActions = remember(viewModel) {
+        DepthActions(
+            onEnabledChange = viewModel::onDepthEnabledChange,
+            onOpacityChange = viewModel::onDepthOpacityChange,
+            onCutoutChange = viewModel::onDepthCutoutChange,
+            onRetry = viewModel::onDepthRetry,
+            onDownload = viewModel::onDepthModelDownload,
+            onPause = viewModel::onDepthModelPause
+        )
+    }
     val wallpaperUi by viewModel.wallpaperUi.collectAsStateWithLifecycle()
     val editorState by editor.uiState.collectAsStateWithLifecycle()
     val savingScreen by viewModel.saving.collectAsStateWithLifecycle()
@@ -538,7 +549,9 @@ fun HomeScreen(
                             onAdd = { addingElement = true },
                             onLongPress = { actionsFor = it },
                             onFullscreen = { fullscreen = true },
-                            onEdit = ::openEditor
+                            onEdit = ::openEditor,
+                            depth = depthUi,
+                            depthActions = depthActions
                         )
                     }
                 }
@@ -849,7 +862,9 @@ private fun FacesContent(
     onAdd: () -> Unit,
     onLongPress: (FacePreset) -> Unit,
     onEdit: () -> Unit,
-    onFullscreen: () -> Unit
+    onFullscreen: () -> Unit,
+    depth: DepthUi,
+    depthActions: DepthActions
 ) {
     val density = LocalDensity.current
     val threshold = with(density) { DRAG_THRESHOLD.toPx() }
@@ -937,6 +952,8 @@ private fun FacesContent(
         ) { tab ->
             if (tab == FaceTab.WALLPAPERS) {
                 WallpaperGrid(wallpapers, wallpaperThumb, onWallpaper, onWallpaperPhoto, onWallpaperApply, onWallpaperCancel)
+            } else if (tab == FaceTab.DEPTH) {
+                DepthTab(depth, depthActions)
             } else FaceGrid(
                 tab = tab,
                 faces = state.facesOf(tab).filterNot { it.face.category == CustomFaces.ELEMENT_CATEGORY },
@@ -1151,7 +1168,7 @@ private val KEYBOARD_SHEET = 280.dp
 private const val KEYBOARD_MS = 280
 private val TABS_GAP = 6.dp
 private val TITLE_HEIGHT = 24.dp
-private val KIND_TABS_WIDTH = 156.dp
+private val KIND_TABS_WIDTH = 208.dp
 private const val ROW_SHIFT = 32
 private const val ROW_MASK = 0xFFFFFFFFL
 

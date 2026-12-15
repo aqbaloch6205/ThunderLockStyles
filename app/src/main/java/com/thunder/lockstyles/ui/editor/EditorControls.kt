@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Rect
@@ -223,10 +224,11 @@ fun Swatch(color: Color, selected: Boolean, dynamic: Boolean = false, onClick: (
 }
 
 @Composable
-fun StateSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
+fun StateSwitch(on: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
     Row(
         Modifier
             .padding(end = 8.dp)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .clip(CircleShape)
             .background(OnInk.copy(alpha = SWITCH_TRACK))
             .padding(2.dp)
@@ -238,7 +240,7 @@ fun StateSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
                 Modifier
                     .clip(CircleShape)
                     .background(fill)
-                    .clickable(role = Role.Tab) { onChange(value) }
+                    .clickable(enabled = enabled, role = Role.Tab) { onChange(value) }
                     .padding(horizontal = 12.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -301,6 +303,7 @@ fun ActionRow(text: String, color: Color, @DrawableRes icon: Int = R.drawable.ic
 }
 
 private const val TILE_FADE = 220
+private const val DISABLED_ALPHA = 0.4f
 private val TILE_OUTLINE = 1.5.dp
 private val CustomHues = List(7) { Color.hsv(it * 60f % 360f, 0.85f, 1f) }
 private const val CUSTOM_CENTER = 0.3f

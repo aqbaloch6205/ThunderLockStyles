@@ -42,6 +42,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import com.thunder.lockstyles.data.source.RemoteLinkSource
 import com.thunder.lockstyles.data.source.calendar.CalendarStore
+import com.thunder.lockstyles.data.source.depth.DepthModel
 import com.thunder.lockstyles.data.source.depth.DepthStore
 import com.thunder.lockstyles.data.source.depth.SubjectSegmenter
 import com.thunder.lockstyles.data.source.presets.PresetDocumentSource
@@ -87,7 +88,10 @@ import com.thunder.lockstyles.domain.usecase.IsSmartspacerInstalledUseCase
 import com.thunder.lockstyles.domain.usecase.LoadAppWidgetPreviewUseCase
 import com.thunder.lockstyles.domain.usecase.LoadAppWidgetsUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveAppliedFaceUseCase
+import com.thunder.lockstyles.domain.usecase.ObserveDepthModelDownloadUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveDepthModelUseCase
+import com.thunder.lockstyles.domain.usecase.PauseDepthModelDownloadUseCase
+import com.thunder.lockstyles.domain.usecase.StartDepthModelDownloadUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveDepthSettingsUseCase
 import com.thunder.lockstyles.domain.usecase.SetDepthCutoutUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveDepthStatusUseCase
@@ -175,11 +179,12 @@ class AppContainer(context: Context) {
     private val smartspacerRepository: SmartspacerRepository = SmartspacerRepositoryImpl(context)
     private val previewFonts = PresetPreviewFonts(context)
     private val fontRepository: FontRepository = FontRepositoryImpl(fontStore)
-    private val subjectSegmenter = SubjectSegmenter(context)
+    val depthModel = DepthModel(context)
+    private val subjectSegmenter = SubjectSegmenter(depthModel)
     private val depthProcessor = DepthProcessor(depthStore, subjectSegmenter)
     private val wallpaperRepository: WallpaperRepository =
         WallpaperRepositoryImpl(wallpaperSource, RemoteLinkSource)
-    private val depthRepository: DepthRepository = DepthRepositoryImpl(depthStore, depthProcessor, subjectSegmenter, wallpaperSource)
+    private val depthRepository: DepthRepository = DepthRepositoryImpl(depthStore, depthProcessor, subjectSegmenter, depthModel, wallpaperSource)
     private val presetTransferRepository: PresetTransferRepository =
         PresetTransferRepositoryImpl(PresetDocumentSource(context), myFaces, imageStore, presetPreviews, fontStore, previewFonts)
     private val licenseRepository: LicenseRepository = LicenseRepositoryImpl(context)
@@ -242,6 +247,9 @@ class AppContainer(context: Context) {
     val observeUserFonts = ObserveUserFontsUseCase(fontRepository)
     val observeDepthSettings = ObserveDepthSettingsUseCase(depthRepository)
     val observeDepthModel = ObserveDepthModelUseCase(depthRepository)
+    val observeDepthModelDownload = ObserveDepthModelDownloadUseCase(depthRepository)
+    val startDepthModelDownload = StartDepthModelDownloadUseCase(depthRepository)
+    val pauseDepthModelDownload = PauseDepthModelDownloadUseCase(depthRepository)
     val setDepthOpacity = SetDepthOpacityUseCase(depthRepository)
     val setDepthCutout = SetDepthCutoutUseCase(depthRepository)
     val setDepthWidgetsFront = SetDepthWidgetsFrontUseCase(depthRepository, settingsRepository, updateComposition)

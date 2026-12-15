@@ -8,7 +8,6 @@ import com.thunder.lockstyles.data.source.depth.DepthStore
 import com.thunder.lockstyles.data.source.depth.Matte
 import com.thunder.lockstyles.data.source.depth.RawMask
 import com.thunder.lockstyles.data.source.depth.SubjectSegmenter
-import com.thunder.lockstyles.domain.model.DepthModelState
 import com.thunder.lockstyles.domain.model.DepthStatus
 import java.nio.ByteBuffer
 import java.util.zip.CRC32
@@ -63,10 +62,7 @@ class DepthProcessor(
             return
         }
         store.clear()
-        when (segmenter.state.value) {
-            DepthModelState.UNAVAILABLE, DepthModelState.MISSING -> store.setStatus(DepthStatus.UNAVAILABLE)
-            else -> store.setStatus(DepthStatus.NO_SUBJECT)
-        }
+        store.setStatus(if (segmenter.usable) DepthStatus.NO_SUBJECT else DepthStatus.UNAVAILABLE)
     }
 
     private fun publish(input: Bitmap, frameKey: String, mask: RawMask, scale: Float) {

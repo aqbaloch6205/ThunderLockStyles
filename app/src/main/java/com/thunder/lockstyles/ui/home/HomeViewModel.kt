@@ -3,6 +3,16 @@ package com.thunder.lockstyles.ui.home
 import android.content.IntentSender
 import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
+import com.thunder.lockstyles.domain.model.CutoutSettings
+import com.thunder.lockstyles.domain.usecase.ObserveDepthModelDownloadUseCase
+import com.thunder.lockstyles.domain.usecase.ObserveDepthSettingsUseCase
+import com.thunder.lockstyles.domain.usecase.ObserveDepthStatusUseCase
+import com.thunder.lockstyles.domain.usecase.PauseDepthModelDownloadUseCase
+import com.thunder.lockstyles.domain.usecase.RetryDepthUseCase
+import com.thunder.lockstyles.domain.usecase.SetDepthCutoutUseCase
+import com.thunder.lockstyles.domain.usecase.SetDepthEnabledUseCase
+import com.thunder.lockstyles.domain.usecase.SetDepthOpacityUseCase
+import com.thunder.lockstyles.domain.usecase.StartDepthModelDownloadUseCase
 import androidx.lifecycle.viewModelScope
 import com.thunder.lockstyles.domain.editor.CustomFaces
 import com.thunder.lockstyles.domain.editor.ElementFactory
@@ -83,8 +93,40 @@ class HomeViewModel(
     private val wallpaperLibrary: WallpaperLibraryRepository,
     private val applyWallpaper: ApplyWallpaperUseCase,
     private val pendingEdit: com.thunder.lockstyles.domain.usecase.PendingEdit,
-    private val screenLibrary: com.thunder.lockstyles.data.repository.ScreenLibrary
+    private val screenLibrary: com.thunder.lockstyles.data.repository.ScreenLibrary,
+    observeDepthSettings: ObserveDepthSettingsUseCase,
+    observeDepthStatus: ObserveDepthStatusUseCase,
+    observeDepthModelDownload: ObserveDepthModelDownloadUseCase,
+    private val setDepthEnabled: SetDepthEnabledUseCase,
+    private val setDepthOpacity: SetDepthOpacityUseCase,
+    private val setDepthCutout: SetDepthCutoutUseCase,
+    private val retryDepth: RetryDepthUseCase,
+    private val startDepthModelDownload: StartDepthModelDownloadUseCase,
+    private val pauseDepthModelDownload: PauseDepthModelDownloadUseCase
 ) : ViewModel() {
+
+    val depthUi: StateFlow<DepthUi> = combine(observeDepthSettings(), observeDepthStatus(), observeDepthModelDownload(), ::DepthUi)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), DepthUi())
+
+    fun onDepthEnabledChange(enabled: Boolean) {
+        viewModelScope.launch { setDepthEnabled(enabled) }
+    }
+
+    fun onDepthOpacityChange(opacity: Float) {
+        viewModelScope.launch { setDepthOpacity(opacity) }
+    }
+
+    fun onDepthCutoutChange(cutout: CutoutSettings) {
+        viewModelScope.launch { setDepthCutout(cutout) }
+    }
+
+    fun onDepthRetry() {
+        viewModelScope.launch { retryDepth() }
+    }
+
+    fun onDepthModelDownload() = startDepthModelDownload()
+
+    fun onDepthModelPause() = pauseDepthModelDownload()
 
     private val appWidgetList = MutableStateFlow<List<AppWidgetOption>?>(null)
     private val appWidgetSetupRequests = MutableSharedFlow<IntentSender>(extraBufferCapacity = 1)

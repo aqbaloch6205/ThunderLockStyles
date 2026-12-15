@@ -36,11 +36,17 @@ may show a few compile errors to fix.
 ## Depth effect model (IS-Net)
 
 The depth effect finds the wallpaper subject with IS-Net (`isnet-general-use`, Apache-2.0) on ONNX Runtime, inside this
-app, with no Google Play services / ML Kit. The ~170 MB model is not in the APK: it is downloaded once on first use
-(resumable, MD5 checked) into the app's no-backup storage. Needs internet that one time.
+app, with no Google Play services / ML Kit. The ~170 MB model is not in the APK and is not downloaded by itself: the
+**Depth** tab (left segment, next to Clock / Widgets / Wallpapers) has the download. The depth switch stays off and locked
+until the model is on the device.
+
+The download runs in the background with a "Thunder Intelligence is landing on your device" notification (progress, Pause /
+Resume), and the same Pause / Resume / progress is in the Depth tab and in Settings > Depth effect. It always continues
+from the byte it stopped at (pause, lost connection, reboot, killed app); a partial file whose size or range the server
+does not confirm, or a finished file whose MD5 is wrong, is deleted and the download starts again from 0.
 
 To ship it with a ROM instead, put it at `/system_ext/etc/thunder/depth/isnet.onnx` (or `/product/etc/...`); the app
-uses that and never downloads.
+uses that, treats the model as downloaded and never downloads.
 
-Cutout controls (editor, with nothing selected, and Settings > Depth effect): sensitivity, edge, softness. The model
+Cutout controls (Depth tab, and Settings > Depth effect): sensitivity, edge, softness. The model
 output is cached per wallpaper, so changing them re-shapes the cutout without running the model again.

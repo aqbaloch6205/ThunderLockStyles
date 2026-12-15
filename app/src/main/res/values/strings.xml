@@ -413,6 +413,29 @@
     <string name="depth_model_downloading">Downloading</string>
     <string name="depth_model_missing">Not downloaded</string>
     <string name="depth_model_unavailable">Could not run</string>
+    <string name="depth_model_paused">Paused</string>
+    <string name="depth_model_title">Subject model</string>
+    <string name="depth_model_hint">Needed once to find the subject of your wallpaper (~170 MB). The depth effect can be turned on after it is downloaded.</string>
+    <string name="depth_model_progress">%1$d%% · %2$d of %3$d MB</string>
+    <string name="depth_model_starting">Starting the download</string>
+    <string name="depth_model_verifying">Checking the downloaded file</string>
+    <string name="depth_model_paused_at">Paused at %1$d%%. Resume continues from there.</string>
+    <string name="depth_model_failed_at">Interrupted at %1$d%%. Resume continues from there.</string>
+    <string name="depth_model_locked">Download the subject model to turn this on</string>
+    <string name="depth_action_download">Download</string>
+    <string name="depth_action_pause">Pause</string>
+    <string name="depth_action_resume">Resume</string>
+    <string name="depth_notification_channel">Thunder Intelligence downloads</string>
+    <string name="depth_notification_title">Thunder Intelligence is landing on your device</string>
+    <string name="depth_notification_progress">Subject model · %1$d%% · %2$d of %3$d MB</string>
+    <string name="depth_notification_starting">Getting the subject model ready</string>
+    <string name="depth_notification_verifying">Checking the downloaded model</string>
+    <string name="depth_notification_paused_title">Download paused</string>
+    <string name="depth_notification_paused_text">Stopped at %1$d%%. Resume continues from there.</string>
+    <string name="depth_notification_failed_title">Download interrupted</string>
+    <string name="depth_notification_failed_text">Stopped at %1$d%%. Resume continues from there.</string>
+    <string name="depth_notification_done_title">Thunder Intelligence has landed</string>
+    <string name="depth_notification_done_text">The depth effect is ready to turn on.</string>
     <string name="about_source">Original source</string>
     <string name="layer_image">Image</string>
     <string name="layer_app_widget">App widget</string>
@@ -488,7 +511,7 @@
     <string name="depth_status_extracting">Finding the subject</string>
     <string name="depth_status_ready">Subject ready</string>
     <string name="depth_status_no_subject">No clear subject in this wallpaper</string>
-    <string name="depth_status_unavailable">Subject model could not download or run</string>
+    <string name="depth_status_unavailable">Subject model could not run</string>
     <string name="action_retry">Retry</string>
     <string name="label_border">Border</string>
     <string name="label_border_width">Border width</string>
@@ -720,6 +743,7 @@
     <string name="qcloud_github_url" translatable="false">https://github.com/aqbaloch6205</string>
     <string name="qcloud_telegram_url" translatable="false">https://t.me/LGv60qcloud</string>
     <string name="kind_wallpapers">Wallpapers</string>
+    <string name="kind_depth">Depth</string>
     <string name="wallpaper_current">Current</string>
     <string name="wallpaper_gallery">Gallery</string>
     <string name="wallpapers_empty">No wallpapers found on this device</string>

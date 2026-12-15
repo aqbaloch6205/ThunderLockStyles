@@ -66,7 +66,7 @@ internal fun DepthModelRow(state: DepthModelState, modifier: Modifier = Modifier
 private fun toneOf(state: DepthModelState): StatusTone = when (state) {
     DepthModelState.READY -> StatusTone.OK
     DepthModelState.CHECKING, DepthModelState.DOWNLOADING -> StatusTone.BUSY
-    DepthModelState.MISSING -> StatusTone.IDLE
+    DepthModelState.PAUSED, DepthModelState.MISSING -> StatusTone.IDLE
     DepthModelState.UNAVAILABLE -> StatusTone.WARNING
 }
 
@@ -74,6 +74,7 @@ private fun stateLabel(state: DepthModelState): Int = when (state) {
     DepthModelState.CHECKING -> R.string.depth_model_checking
     DepthModelState.READY -> R.string.depth_model_ready
     DepthModelState.DOWNLOADING -> R.string.depth_model_downloading
+    DepthModelState.PAUSED -> R.string.depth_model_paused
     DepthModelState.MISSING -> R.string.depth_model_missing
     DepthModelState.UNAVAILABLE -> R.string.depth_model_unavailable
 }

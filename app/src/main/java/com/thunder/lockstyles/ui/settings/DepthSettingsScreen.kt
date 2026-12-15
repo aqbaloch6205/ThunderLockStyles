@@ -18,13 +18,16 @@ fun DepthSettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
         DepthCard(
             settings = state.depth,
             status = state.depthStatus,
+            download = state.depthDownload,
             opacity = opacity,
             onEnabledChange = viewModel::onDepthEnabledChange,
             onOpacityDrag = { opacity = it },
             onOpacityChange = viewModel::onDepthOpacityChange,
             onWidgetsFrontChange = viewModel::onDepthWidgetsFrontChange,
             onCutoutChange = viewModel::onDepthCutoutChange,
-            onRetry = viewModel::onDepthRetry
+            onRetry = viewModel::onDepthRetry,
+            onDownload = viewModel::onDepthModelDownload,
+            onPause = viewModel::onDepthModelPause
         )
     }
 }

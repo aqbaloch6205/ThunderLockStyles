@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,8 @@ import com.thunder.lockstyles.R
 import com.thunder.lockstyles.domain.model.CutoutSettings
 import com.thunder.lockstyles.domain.model.DepthSettings
 import com.thunder.lockstyles.domain.model.DepthStatus
+import com.thunder.lockstyles.domain.model.ModelDownload
+import com.thunder.lockstyles.ui.components.ModelDownloadBlock
 import com.thunder.lockstyles.ui.components.AppSlider
 import com.thunder.lockstyles.ui.components.AppSwitch
 import com.thunder.lockstyles.ui.components.LocalBackdrop
@@ -51,30 +54,47 @@ import kotlin.math.roundToInt
 fun DepthCard(
     settings: DepthSettings,
     status: DepthStatus,
+    download: ModelDownload,
     opacity: Float,
     onEnabledChange: (Boolean) -> Unit,
     onOpacityDrag: (Float) -> Unit,
     onOpacityChange: (Float) -> Unit,
     onWidgetsFrontChange: (Boolean) -> Unit,
     onCutoutChange: (CutoutSettings) -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onDownload: () -> Unit,
+    onPause: () -> Unit
 ) {
+    val ready = download.ready
     val cutout = settings.cutout
     var sensitivity by remember(cutout.sensitivity) { mutableFloatStateOf(cutout.sensitivity) }
     var edge by remember(cutout.edge) { mutableFloatStateOf(cutout.edge) }
     var softness by remember(cutout.softness) { mutableFloatStateOf(cutout.softness) }
     fun applyCutout() = onCutoutChange(CutoutSettings(sensitivity, edge, softness))
+    AnimatedVisibility(
+        visible = !ready,
+        enter = fadeIn(tween(240)) + expandVertically(tween(320)),
+        exit = fadeOut(tween(160)) + shrinkVertically(tween(280))
+    ) {
+        Column(Modifier.padding(bottom = 12.dp)) {
+            GlassCard {
+                ModelDownloadBlock(download, onDownload, onPause, Modifier.padding(vertical = 18.dp))
+            }
+        }
+    }
     GlassCard {
         Row(
             Modifier
                 .fillMaxWidth()
-                .clickable(interactionSource = null, indication = null, role = Role.Switch) { onEnabledChange(!settings.enabled) }
+                .clickable(enabled = ready, interactionSource = null, indication = null, role = Role.Switch) { onEnabledChange(!settings.enabled) }
                 .padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.depth_switch), style = MaterialTheme.typography.titleSmall, color = OnInk)
-                AnimatedContent(
+                if (!ready) {
+                    Text(stringResource(R.string.depth_model_locked), style = MaterialTheme.typography.bodySmall, color = OnInkMuted)
+                } else AnimatedContent(
                     targetState = status,
                     transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(140)) },
                     label = "depthStatus"
@@ -90,10 +110,10 @@ fun DepthCard(
                 }
             }
             Spacer(Modifier.width(12.dp))
-            AppSwitch(settings.enabled, onEnabledChange, backdrop = emptyBackdrop())
+            AppSwitch(settings.enabled && ready, { if (ready) onEnabledChange(it) }, modifier = Modifier.alpha(if (ready) 1f else LOCKED_ALPHA), backdrop = emptyBackdrop())
         }
         AnimatedVisibility(
-            visible = status == DepthStatus.NO_SUBJECT || status == DepthStatus.UNAVAILABLE,
+            visible = ready && (status == DepthStatus.NO_SUBJECT || status == DepthStatus.UNAVAILABLE),
             enter = fadeIn(tween(240)) + expandVertically(tween(320)),
             exit = fadeOut(tween(160)) + shrinkVertically(tween(280))
         ) {
@@ -110,7 +130,7 @@ fun DepthCard(
         }
     }
     AnimatedVisibility(
-        visible = settings.enabled,
+        visible = settings.enabled && ready,
         enter = fadeIn(tween(240)) + expandVertically(tween(320)),
         exit = fadeOut(tween(160)) + shrinkVertically(tween(280))
     ) {
@@ -206,6 +226,7 @@ private fun signedPercent(value: Float): String {
 }
 
 private const val PERCENT = 100f
+private const val LOCKED_ALPHA = 0.4f
 private const val MIN_OPACITY = 0.1f
 
 internal fun depthStatusLabel(status: DepthStatus): Int = when (status) {
