@@ -27,6 +27,10 @@ interface WallpaperLibraryRepository {
     fun prefetch(entry: WallpaperEntry)
     /** Keeps a wallpaper that was set outside the app (key "id:...") as a Gallery picture, so a screen can bring it back. */
     suspend fun saveCurrent(): WallpaperEntry?
+    /** Waits until the wallpaper that was asked for is set on the system. */
+    suspend fun awaitApplied()
+    /** Takes over what Thunder Styles says is on (a design set from Styles itself), so the key is its design and not "id:N". */
+    suspend fun syncWithStyles()
     /** The system theme changed: the design applied last switches to its light / dark picture (like Styles' Auto light / dark). */
     suspend fun onNight(dark: Boolean)
     /** What the lock screen shows right now as a picture (null when it cannot be read). */

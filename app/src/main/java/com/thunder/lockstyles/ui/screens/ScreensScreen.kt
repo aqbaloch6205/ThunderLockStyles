@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thunder.lockstyles.R
 import com.thunder.lockstyles.ui.components.AppButton
 import com.thunder.lockstyles.ui.components.BackdropScreen
+import com.thunder.lockstyles.ui.components.BusyOverlay
 import com.thunder.lockstyles.ui.components.GlassIconButton
 import com.thunder.lockstyles.ui.components.LocalClockGeometry
 import com.thunder.lockstyles.ui.components.LocalDepth
@@ -239,6 +240,7 @@ fun ScreensScreen(
             ) {
                 Text(stringResource(R.string.screens_title), style = MaterialTheme.typography.titleLarge, color = OnInk)
             }
+            BusyOverlay(state.busy, stringResource(R.string.screen_applying))
         }
     )
 }

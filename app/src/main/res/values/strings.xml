@@ -720,6 +720,11 @@
     <string name="wallpaper_linked">Has its own screen</string>
     <string name="menu_screens">Screens</string>
     <string name="menu_save_as_screen">Save as new screen</string>
+    <string name="menu_save_screen">Save screen</string>
+    <string name="screen_saving">Saving screen…</string>
+    <string name="screen_applying">Applying screen…</string>
+    <string name="screen_saved">Screen saved</string>
+    <string name="wallpaper_preview_hint">Preview only. Use ⋯ then Save screen to apply it.</string>
     <string name="screen_saved_new">Saved as a new screen</string>
     <string name="screens_title">Screens</string>
     <string name="screens_caption_in_use">Screen %1$d of %2$d  •  In use</string>

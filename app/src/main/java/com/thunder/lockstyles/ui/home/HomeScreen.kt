@@ -116,6 +116,7 @@ import com.thunder.lockstyles.ui.components.GlassContainer
 import com.thunder.lockstyles.ui.components.GlassDialog
 import com.thunder.lockstyles.ui.components.GlassIconButton
 import com.thunder.lockstyles.ui.components.GlassMenu
+import com.thunder.lockstyles.ui.components.BusyOverlay
 import com.thunder.lockstyles.ui.components.GlassMenuItem
 import com.thunder.lockstyles.ui.components.LocalClockGeometry
 import com.thunder.lockstyles.ui.components.LocalFaceData
@@ -199,6 +200,7 @@ fun HomeScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val wallpaperUi by viewModel.wallpaperUi.collectAsStateWithLifecycle()
     val editorState by editor.uiState.collectAsStateWithLifecycle()
+    val savingScreen by viewModel.saving.collectAsStateWithLifecycle()
     val styleStatus by viewModel.styleStatus.collectAsStateWithLifecycle()
     val editing = state.editingStyle != null && editorState.face != null && editorState.style == state.editingStyle
     val aspect = LocalClockGeometry.current.aspect
@@ -326,6 +328,16 @@ fun HomeScreen(
         viewModel.onEditDone()
     }
 
+    // the editor's draft is committed first, then the wallpaper and the screen are saved; the editor closes when it is done
+    fun saveScreenFromEditor(asNew: Boolean) {
+        editor.save {
+            viewModel.saveScreen(asNew) { ok ->
+                Toast.makeText(toastContext, if (ok) R.string.screen_saved else R.string.action_save_failed, Toast.LENGTH_SHORT).show()
+                closeEditor()
+            }
+        }
+    }
+
     BackHandler(enabled = editing) {
         when {
             fullscreen && sheetUp -> sheetUp = false
@@ -418,7 +430,6 @@ fun HomeScreen(
                         onCancel = ::closeEditor,
                         onUndo = editor::undo,
                         onRedo = editor::redo,
-                        onSave = { editor.save(::closeEditor) },
                         onToggleFullscreen = { fullscreen = !fullscreen },
                         onMore = { editorMenuOpen = true }
                     )
@@ -603,6 +614,7 @@ fun HomeScreen(
                 onSave = { name -> naming?.let { viewModel.onDuplicate(it, name) } },
                 onDismiss = { naming = null }
             )
+            BusyOverlay(savingScreen || editorState.saving, stringResource(R.string.screen_saving))
             GlassMenu(visible = editorMenuOpen && editing, onDismiss = { editorMenuOpen = false }, top = MENU_TOP, end = MENU_END) {
                 GlassMenuItem(
                     if (guides) R.drawable.ic_guides else R.drawable.ic_guides_off,
@@ -612,14 +624,13 @@ fun HomeScreen(
                         guides = !guides
                     }
                 )
-                GlassMenuItem(R.drawable.ic_save, stringResource(R.string.menu_save_as_screen), {
+                GlassMenuItem(R.drawable.ic_save, stringResource(R.string.menu_save_screen), {
                     editorMenuOpen = false
-                    editor.save {
-                        viewModel.saveAsScreen { ok ->
-                            Toast.makeText(toastContext, if (ok) R.string.screen_saved_new else R.string.action_save_failed, Toast.LENGTH_SHORT).show()
-                            closeEditor()
-                        }
-                    }
+                    saveScreenFromEditor(false)
+                })
+                GlassMenuItem(R.drawable.ic_plus, stringResource(R.string.menu_save_as_screen), {
+                    editorMenuOpen = false
+                    saveScreenFromEditor(true)
                 })
             }
             GlassMenu(visible = menuOpen && !editing, onDismiss = { menuOpen = false }, top = MENU_TOP, end = MENU_END) {
@@ -635,8 +646,15 @@ fun HomeScreen(
                         }
                     )
                 }
+                GlassMenuItem(R.drawable.ic_save, stringResource(R.string.menu_save_screen), {
+                    menuOpen = false
+                    viewModel.saveScreen(false) { ok ->
+                        Toast.makeText(toastContext, if (ok) R.string.screen_saved else R.string.action_save_failed, Toast.LENGTH_SHORT).show()
+                    }
+                })
                 GlassMenuItem(R.drawable.ic_kind_mine, stringResource(R.string.menu_screens), {
                     menuOpen = false
+                    viewModel.onWallpaperCancel()
                     onOpenScreens()
                 })
                 GlassMenuItem(R.drawable.ic_settings, stringResource(R.string.tab_settings), {

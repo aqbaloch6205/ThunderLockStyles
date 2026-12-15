@@ -177,13 +177,34 @@ class HomeViewModel(
 
     fun takePendingEdit(): Boolean = pendingEdit.take()
 
-    /** Keeps what is being edited as a new screen on the Screens page (the screen it was opened from stays as it was). */
-    fun saveAsScreen(done: (Boolean) -> Unit) {
-        viewModelScope.launch { done(screenLibrary.saveAsNew() != null) }
+    private val savingScreen = MutableStateFlow(false)
+    val saving: StateFlow<Boolean> = savingScreen
+
+    /**
+     * "Save screen": the wallpaper that was only previewed is set, then the clock, layout and wallpaper are written into the
+     * screen in use ([asNew]: into a new screen instead). Nothing is saved by itself. A progress holds the page until it is done.
+     */
+    fun saveScreen(asNew: Boolean, done: (Boolean) -> Unit) {
+        if (savingScreen.value) return
+        savingScreen.value = true
+        viewModelScope.launch {
+            val started = android.os.SystemClock.uptimeMillis()
+            val ok = runCatching {
+                applyWallpaper.commit()
+                wallpaperLibrary.awaitApplied()
+                if (asNew) screenLibrary.saveAsNew() != null else screenLibrary.saveActive() != null
+            }.getOrDefault(false)
+            kotlinx.coroutines.delay((MIN_SAVE_MS - (android.os.SystemClock.uptimeMillis() - started)).coerceAtLeast(0L))
+            savingScreen.value = false
+            done(ok)
+        }
     }
 
     fun onTabChange(selected: FaceTab) {
-        if (selected == FaceTab.WALLPAPERS) wallpaperLibrary.refreshKey() else wallpaperLibrary.discardStaged()
+        if (selected == FaceTab.WALLPAPERS) {
+            wallpaperLibrary.refreshKey()
+            viewModelScope.launch { wallpaperLibrary.syncWithStyles() }
+        }
         tab.value = selected
     }
 
@@ -379,6 +400,8 @@ class HomeViewModel(
 
     fun onEditDone() {
         editing.value = null
+        // closing without Save screen drops a wallpaper that was only previewed
+        wallpaperLibrary.discardStaged()
     }
 
     override fun onCleared() {
@@ -397,3 +420,5 @@ private val CLOCK_SMALL = 0.45f to 0.2f
 
 private const val CREATE_TIMEOUT = 3_000L
 private const val SETTLE_TIMEOUT = 1_500L
+
+private const val MIN_SAVE_MS = 700L

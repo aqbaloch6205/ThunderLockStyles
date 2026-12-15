@@ -57,35 +57,42 @@ class ScreenLibrary(
 
     private fun newId(list: List<SavedScreen>): Long = (list.maxOfOrNull { it.id } ?: 0L) + 1L
 
-    /** The screen in use takes the live clock and the current wallpaper. With no screens yet, the live one becomes the first. */
-    suspend fun syncActive() {
-        val json = withContext(Work.compute) { bridge.export() } ?: return
-        var refresh: Long? = null
-        lock.withLock {
+    /** With no screens yet, the live clock and wallpaper become the first one. Nothing is saved over a screen by itself. */
+    suspend fun ensureFirst() {
+        lock.withLock { loadLocked() }
+        if (mutable.value.screens.isNotEmpty()) return
+        saveActive()
+    }
+
+    /** "Save screen": the live clock and wallpaper are written into the screen in use (a new one when there is none). */
+    suspend fun saveActive(): Long? {
+        val json = withContext(Work.compute) { bridge.export() } ?: return null
+        wallpapers.syncWithStyles()
+        val key = wallpapers.refreshKey()
+        val picture = livePicture()
+        return lock.withLock {
             loadLocked()
-            val key = wallpapers.refreshKey()
             val current = mutable.value
             val list = current.screens.toMutableList()
             val index = list.indexOfFirst { it.id == current.activeId }
             val id: Long
             if (index >= 0) {
-                val before = list[index]
-                id = before.id
-                list[index] = before.copy(json = json, wallKey = key)
-                if (before.wallKey != key || !snapshots.exists(id)) refresh = id
+                id = list[index].id
+                list[index] = list[index].copy(json = json, wallKey = key)
             } else {
                 id = newId(list)
                 list.add(0, SavedScreen(id, json, key))
-                refresh = id
             }
+            picture?.let { snapshots.write(id, it) }
             commitLocked(list, id)
+            id
         }
-        refresh?.let { id -> scope.launch(Work.background) { snapshotLive(id) } }
     }
 
     /** Keeps the live clock and wallpaper as a new screen that becomes the screen in use; the one that was in use stays as it was. */
     suspend fun saveAsNew(): Long? {
         val json = withContext(Work.compute) { bridge.export() } ?: return null
+        wallpapers.syncWithStyles()
         val key = wallpapers.refreshKey()
         val picture = livePicture()
         return lock.withLock {

@@ -65,22 +65,14 @@ internal fun WallpaperGrid(
             exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) +
                 androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(160)) { it / 2 }
         ) {
-            androidx.compose.foundation.layout.Row(
-                Modifier
+            Text(
+                stringResource(R.string.wallpaper_preview_hint),
+                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                color = OnInkMuted,
+                modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
-            ) {
-                androidx.compose.material3.FilledTonalButton(
-                    onClick = onCancel,
-                    modifier = Modifier.weight(1f).height(48.dp)
-                ) { Text(stringResource(R.string.action_cancel)) }
-                androidx.compose.material3.Button(
-                    onClick = onApply,
-                    modifier = Modifier.weight(1f).height(48.dp),
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.White)
-                ) { Text(stringResource(R.string.action_apply)) }
-            }
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+            )
         }
     }
 }

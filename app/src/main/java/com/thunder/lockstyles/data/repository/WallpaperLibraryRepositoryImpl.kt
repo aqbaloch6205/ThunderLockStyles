@@ -50,6 +50,8 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile
     private var applyJob: Job? = null
+    @Volatile
+    private var setDone: kotlinx.coroutines.CompletableDeferred<Unit>? = null
     private val previewFlow = MutableStateFlow<Bitmap?>(null)
     private val thumbDir = File(context.cacheDir, THUMB_DIR).apply { mkdirs() }
 
@@ -250,6 +252,8 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
         // one system set at a time: a set that is already running is let finish (two at once make the system
         // wallpaper migrate twice and can leave the stock picture), only a set that has not started yet is dropped
         val previous = applyJob
+        val done = kotlinx.coroutines.CompletableDeferred<Unit>()
+        setDone = done
         applyJob = scope.launch {
             try {
                 previous?.cancelAndJoin()
@@ -267,12 +271,14 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
                 synchronized(this@WallpaperLibraryRepositoryImpl) {
                     prefs.edit { putInt(LAST_ID, if (id > 0) id else wallpaperId()) }
                 }
+                done.complete(Unit)
                 prefetch(entry)
                 delay(PREVIEW_HOLD_MS) // the real wallpaper is picked up by then
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (_: Exception) {
             } finally {
+                done.complete(Unit)
                 if (applyJob === kotlin.coroutines.coroutineContext[Job]) previewFlow.value = null
             }
         }
@@ -287,6 +293,35 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
     /** Same as Thunder Styles: the picture's own file goes to the system (home and lock), no re-encoding of a decoded copy. */
     private fun setSystemFile(path: String): Int =
         java.io.FileInputStream(path).use { manager.setStream(it, null, true, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK) }
+
+    /** Waits until the system wallpaper that was last asked for is really set (not for the short hold that follows). */
+    override suspend fun awaitApplied() {
+        setDone?.await()
+    }
+
+    /**
+     * Thunder Styles may have set the wallpaper itself (its own pages, its Auto light / dark). It says which design is on, so
+     * the key here is the design (with its light and dark picture) and not an unnamed "id:N" picture.
+     */
+    override suspend fun syncWithStyles() {
+        if (applyJob?.isActive == true) return
+        val state = withContext(Work.interactive) { StylesBridge.state(context) } ?: return
+        val design = state.design ?: return
+        val systemId = withContext(Work.interactive) { wallpaperId() }
+        if (state.id != systemId) return
+        val newKey = "rom:$design"
+        synchronized(this) {
+            if (prefs.getString(CURRENT_KEY, null) == newKey && prefs.getInt(LAST_ID, Int.MIN_VALUE) == systemId &&
+                prefs.getBoolean(APPLIED_DARK, false) == state.dark
+            ) return
+            prefs.edit {
+                putString(CURRENT_KEY, newKey)
+                putInt(LAST_ID, systemId)
+                putBoolean(APPLIED_DARK, state.dark)
+            }
+            key.value = newKey
+        }
+    }
 
     /** A design that has a light and a dark picture follows the theme from now on; a photo or a one-picture wallpaper does not. */
     private fun registerAuto(entry: WallpaperEntry) {

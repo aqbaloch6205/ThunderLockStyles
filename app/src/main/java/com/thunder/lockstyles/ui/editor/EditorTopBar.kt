@@ -41,7 +41,6 @@ fun EditorTopBar(
     onCancel: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
-    onSave: () -> Unit,
     onToggleFullscreen: () -> Unit,
     onMore: () -> Unit,
     modifier: Modifier = Modifier
@@ -76,15 +75,11 @@ fun EditorTopBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // nothing is saved by itself: Save screen is in this menu
             GlassIconButton(
                 R.drawable.ic_more,
                 onClick = onMore,
-                description = stringResource(R.string.action_more)
-            )
-            GlassIconButton(
-                R.drawable.ic_check,
-                onClick = onSave,
-                description = stringResource(R.string.action_save),
+                description = stringResource(R.string.action_more),
                 tint = Accent,
                 iconTint = onTint(Accent)
             )

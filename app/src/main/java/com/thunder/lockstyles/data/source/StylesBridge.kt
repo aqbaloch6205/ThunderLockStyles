@@ -22,6 +22,17 @@ object StylesBridge {
     fun available(context: Context): Boolean =
         runCatching { context.packageManager.resolveContentProvider(AUTHORITY, 0) != null }.getOrDefault(false)
 
+    data class State(val design: String?, val dark: Boolean, val id: Int)
+
+    /** Blocking. What Styles says is on now: the ROM design (null when it is something else), which picture of it, and the wallpaper id. */
+    fun state(context: Context): State? {
+        if (!available(context)) return null
+        return runCatching {
+            val r = context.contentResolver.call(uri, "state", null, null) ?: return null
+            State(r.getString("design"), r.getBoolean("dark"), r.getInt("id", -1))
+        }.getOrNull()
+    }
+
     /** Blocking (call from a worker thread). Returns the wallpaper id that is on afterwards (0 when unknown), or null when Styles did not do it. */
     fun apply(context: Context, entry: WallpaperEntry, dark: Boolean): Int? {
         if (!available(context)) return null

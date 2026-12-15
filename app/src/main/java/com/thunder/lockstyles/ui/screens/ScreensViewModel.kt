@@ -1,6 +1,7 @@
 package com.thunder.lockstyles.ui.screens
 
 import android.graphics.Bitmap
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thunder.lockstyles.core.Work
@@ -35,6 +36,7 @@ import org.json.JSONObject
 private const val CARD_PIXELS = 720
 private const val ADD_ANIMATION_MS = 380L
 private const val WALLPAPER_DELAY_MS = 280L
+private const val MIN_BUSY_MS = 600L
 
 class ScreensViewModel(
     private val library: ScreenLibrary,
@@ -44,16 +46,18 @@ class ScreensViewModel(
 ) : ViewModel() {
 
     private val added = MutableStateFlow(-1L)
+    private val busy = MutableStateFlow(false)
     private val faceCache = ConcurrentHashMap<Long, Pair<String, ClockFace?>>()
     private val activation = Mutex()
 
-    val uiState: StateFlow<ScreensUiState> = combine(library.state, added, wallpapers.currentKey) { s, addedId, key ->
+    val uiState: StateFlow<ScreensUiState> = combine(library.state, added, wallpapers.currentKey, busy) { s, addedId, key, working ->
         ScreensUiState(
             items = s.screens.map { ScreenItem(it, faceOf(it)) },
             activeId = s.activeId,
             loaded = s.loaded,
             currentKey = key,
-            addedId = addedId
+            addedId = addedId,
+            busy = working
         )
     }
         .flowOn(Work.compute)
@@ -61,9 +65,10 @@ class ScreensViewModel(
 
     init {
         viewModelScope.launch {
-            // the saved list shows first (read on a worker thread), then the screen in use catches up with the live clock
+            // the saved list shows first (read on a worker thread); nothing is written over a screen until Save screen is used
             library.ensureLoaded()
-            library.syncActive()
+            wallpapers.syncWithStyles()
+            library.ensureFirst()
             // small pictures of every screen (light and dark) are decoded ahead, two at a time on the background threads
             library.warm(CARD_PIXELS)
             library.screen(library.state.value.activeId)?.let { screen -> library.entryOf(screen)?.let(wallpapers::prefetch) }
@@ -91,6 +96,20 @@ class ScreensViewModel(
      * colours and the launcher.
      */
     private suspend fun activate(screen: SavedScreen, dark: Boolean) = activation.withLock {
+        busy.value = true
+        val started = SystemClock.uptimeMillis()
+        try {
+            applyScreen(screen, dark)
+            wallpapers.awaitApplied()
+            // the progress stays up a moment: the system rebuilds its colours and the launcher meanwhile, so the person sees
+            // work being done instead of a stutter
+            delay((MIN_BUSY_MS - (SystemClock.uptimeMillis() - started)).coerceAtLeast(0L))
+        } finally {
+            busy.value = false
+        }
+    }
+
+    private suspend fun applyScreen(screen: SavedScreen, dark: Boolean) {
         val (_, entry) = Work.both(
             first = { bridge.apply(screen.json) },
             second = { library.entryOf(screen)?.also(wallpapers::prefetch) }
