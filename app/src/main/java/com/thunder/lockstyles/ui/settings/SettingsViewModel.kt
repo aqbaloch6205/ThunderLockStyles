@@ -139,21 +139,21 @@ class SettingsViewModel(
         combine(observeOwnPresets(), observeFaces(FaceKind.WEATHER), observeFaces(FaceKind.WIDGET)) { own, weathers, widgets ->
             own to composePresetPreviews(mapOf(FaceKind.CLOCK to own, FaceKind.WEATHER to weathers, FaceKind.WIDGET to widgets))
         }
-    ) { settings, weather, missing, DepthBundle(depth, depthStatus, playing, download), (own, previews) ->
+    ) { settings, weather, missing, bundle, (own, previews) ->
         SettingsUiState(
             clockEnabled = settings.clockEnabled,
             burnInProtection = settings.burnInProtection,
             dynamicClock = settings.dynamicClock,
             instantReveal = settings.instantReveal,
             lyricsOnline = settings.lyricsOnline,
-            nowPlaying = playing,
+            nowPlaying = bundle.playing,
             themeMode = settings.themeMode,
             uiStyle = settings.uiStyle,
             weather = weather,
             locationNotFound = missing,
-            depth = depth,
-            depthStatus = depthStatus,
-            depthDownload = download,
+            depth = bundle.depth,
+            depthStatus = bundle.status,
+            depthDownload = bundle.download,
             ownPresets = own,
             ownPreviews = previews,
             loaded = true
