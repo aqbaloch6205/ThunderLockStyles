@@ -20,6 +20,15 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0.0"
+        // The LG V60 is arm64 only; this keeps ONNX Runtime's native libraries (and the APK) small.
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
+    }
+
+    // IS-Net model (assets/depth/isnet.onnx) is read straight from the APK, so it must stay uncompressed.
+    androidResources {
+        noCompress += "onnx"
     }
 
     // debug-signed like Thunder Styles, so every build is installable; re-sign with the ROM platform key for /system_ext/priv-app
@@ -108,7 +117,7 @@ dependencies {
     implementation(libs.kyant.shapes)
         implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.health.connect)
-    implementation(libs.mlkit.subject.segmentation)
+    implementation(libs.onnxruntime.android)
     testImplementation(libs.junit)
     testImplementation(libs.json)
     debugImplementation(libs.androidx.compose.ui.tooling)

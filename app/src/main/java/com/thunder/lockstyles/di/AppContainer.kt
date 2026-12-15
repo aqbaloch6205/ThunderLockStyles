@@ -89,6 +89,7 @@ import com.thunder.lockstyles.domain.usecase.LoadAppWidgetsUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveAppliedFaceUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveDepthModelUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveDepthSettingsUseCase
+import com.thunder.lockstyles.domain.usecase.SetDepthCutoutUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveDepthStatusUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveDepthSubjectUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveFaceDataUseCase
@@ -242,6 +243,7 @@ class AppContainer(context: Context) {
     val observeDepthSettings = ObserveDepthSettingsUseCase(depthRepository)
     val observeDepthModel = ObserveDepthModelUseCase(depthRepository)
     val setDepthOpacity = SetDepthOpacityUseCase(depthRepository)
+    val setDepthCutout = SetDepthCutoutUseCase(depthRepository)
     val setDepthWidgetsFront = SetDepthWidgetsFrontUseCase(depthRepository, settingsRepository, updateComposition)
     val observeDepthStatus = ObserveDepthStatusUseCase(depthRepository)
     val retryDepth = RetryDepthUseCase(depthRepository)

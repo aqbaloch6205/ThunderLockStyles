@@ -23,6 +23,7 @@ fun DepthSettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             onOpacityDrag = { opacity = it },
             onOpacityChange = viewModel::onDepthOpacityChange,
             onWidgetsFrontChange = viewModel::onDepthWidgetsFrontChange,
+            onCutoutChange = viewModel::onDepthCutoutChange,
             onRetry = viewModel::onDepthRetry
         )
     }

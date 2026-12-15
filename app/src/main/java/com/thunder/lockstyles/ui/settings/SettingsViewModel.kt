@@ -2,6 +2,7 @@ package com.thunder.lockstyles.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.thunder.lockstyles.domain.model.CutoutSettings
 import com.thunder.lockstyles.domain.model.CityMatch
 import com.thunder.lockstyles.domain.model.FaceKind
 import com.thunder.lockstyles.domain.model.LyricsTuning
@@ -29,6 +30,7 @@ import com.thunder.lockstyles.domain.usecase.SetDynamicClockUseCase
 import com.thunder.lockstyles.domain.usecase.SetInstantRevealUseCase
 import com.thunder.lockstyles.domain.usecase.SetLyricsOnlineUseCase
 import com.thunder.lockstyles.domain.usecase.SetClockEnabledUseCase
+import com.thunder.lockstyles.domain.usecase.SetDepthCutoutUseCase
 import com.thunder.lockstyles.domain.usecase.SetDepthEnabledUseCase
 import com.thunder.lockstyles.domain.usecase.ComposePresetPreviewsUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveFacesUseCase
@@ -86,6 +88,7 @@ class SettingsViewModel(
     private val setDepthEnabled: SetDepthEnabledUseCase,
     private val setDepthOpacity: SetDepthOpacityUseCase,
     private val setDepthWidgetsFront: SetDepthWidgetsFrontUseCase,
+    private val setDepthCutout: SetDepthCutoutUseCase,
     observeOwnPresets: ObserveOwnPresetsUseCase,
     observeFaces: ObserveFacesUseCase,
     composePresetPreviews: ComposePresetPreviewsUseCase,
@@ -157,6 +160,10 @@ class SettingsViewModel(
 
     fun onDepthOpacityChange(opacity: Float) {
         viewModelScope.launch { setDepthOpacity(opacity) }
+    }
+
+    fun onDepthCutoutChange(cutout: CutoutSettings) {
+        viewModelScope.launch { setDepthCutout(cutout) }
     }
 
     fun onDepthWidgetsFrontChange(front: Boolean) {

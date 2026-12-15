@@ -32,3 +32,17 @@ font_abril, font_anton, font_archivo, font_bagel_fat, font_bebas, font_big_shoul
 ## Build
 Actions -> "Build Thunder Lock Styles APK". Not compiled in the porting environment (no network), so the first CI run
 may show a few compile errors to fix.
+
+## Depth effect model (IS-Net)
+
+The depth effect finds the wallpaper subject with IS-Net (`isnet-general-use`, Apache-2.0) on ONNX Runtime, inside this
+app. It no longer uses Google Play services / ML Kit, so ROM SELinux policy for GMS module files does not matter.
+
+Model file, first match wins:
+
+1. `/system_ext/etc/thunder/depth/isnet.onnx` (or `/product/etc/thunder/depth/isnet.onnx`): ship it with the ROM, no APK bloat.
+2. `app/src/main/assets/depth/isnet.onnx`: CI downloads it (MD5 checked); for a local build download it from
+   https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx
+
+Cutout controls (editor, with nothing selected, and Settings > Depth effect): sensitivity, edge, softness. The model
+output is cached per wallpaper, so changing them re-shapes the cutout without running the model again.

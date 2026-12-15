@@ -176,7 +176,7 @@ fun EditorPanel(
             val target = id?.let { FaceEditor.layer(face, it) }
             when {
                 id != null && ItemGroups.isGroup(id) -> GroupSettings(state, id, viewModel)
-                target == null -> EmptyHint()
+                target == null -> EmptyHint(viewModel)
                 else -> ElementSettings(state, target, viewModel, onPlayChange, onPickColor, onPickIcon, onPickFont)
             }
         }
@@ -194,29 +194,38 @@ private fun AodHiddenNote() {
 }
 
 @Composable
-private fun EmptyHint() {
+private fun EmptyHint(viewModel: EditorViewModel) {
+    val list = rememberScrollState()
     Column(
         Modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .fadingEdges(list, Orientation.Vertical)
+            .verticalScroll(list)
+            .padding(bottom = 16.dp)
     ) {
-        SelectHintBadge()
-        Text(
-            stringResource(R.string.editor_hint_title),
-            style = MaterialTheme.typography.titleLarge,
-            color = OnInk,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 16.dp)
-        )
-        Text(
-            stringResource(R.string.editor_select_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = OnInkMuted,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 4.dp)
-        )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 32.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            SelectHintBadge()
+            Text(
+                stringResource(R.string.editor_hint_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = OnInk,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 16.dp)
+            )
+            Text(
+                stringResource(R.string.editor_select_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = OnInkMuted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+        DepthSection(viewModel)
     }
 }
 

@@ -1,6 +1,7 @@
 package com.thunder.lockstyles.domain.repository
 
 import android.graphics.Bitmap
+import com.thunder.lockstyles.domain.model.CutoutSettings
 import com.thunder.lockstyles.domain.model.DepthModelState
 import com.thunder.lockstyles.domain.model.DepthSettings
 import com.thunder.lockstyles.domain.model.DepthStatus
@@ -15,4 +16,5 @@ interface DepthRepository {
     suspend fun setEnabled(enabled: Boolean)
     suspend fun setOpacity(opacity: Float)
     suspend fun setWidgetsFront(front: Boolean)
+    suspend fun setCutout(cutout: CutoutSettings)
 }

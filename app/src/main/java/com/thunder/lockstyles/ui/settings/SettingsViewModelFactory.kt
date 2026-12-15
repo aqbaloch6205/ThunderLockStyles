@@ -35,6 +35,7 @@ fun settingsViewModelFactory(container: AppContainer): ViewModelProvider.Factory
             setDepthEnabled = container.setDepthEnabled,
             setDepthOpacity = container.setDepthOpacity,
             setDepthWidgetsFront = container.setDepthWidgetsFront,
+            setDepthCutout = container.setDepthCutout,
             observeOwnPresets = container.observeOwnPresets,
             observeFaces = container.observeFaces,
             composePresetPreviews = container.composePresetPreviews,

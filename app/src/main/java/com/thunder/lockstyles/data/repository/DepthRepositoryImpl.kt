@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import com.thunder.lockstyles.data.source.WallpaperSource
 import com.thunder.lockstyles.data.source.depth.DepthStore
 import com.thunder.lockstyles.data.source.depth.SubjectSegmenter
+import com.thunder.lockstyles.domain.model.CutoutSettings
 import com.thunder.lockstyles.domain.model.DepthModelState
 import com.thunder.lockstyles.domain.model.DepthSettings
 import com.thunder.lockstyles.domain.model.DepthStatus
@@ -59,4 +60,10 @@ class DepthRepositoryImpl(
     override suspend fun setOpacity(opacity: Float) = store.setOpacity(opacity)
 
     override suspend fun setWidgetsFront(front: Boolean) = store.setWidgetsFront(front)
+
+    override suspend fun setCutout(cutout: CutoutSettings) {
+        store.setCutout(cutout)
+        if (!store.settings.value.enabled) return
+        processor.reshape(source.lastFrame() ?: return, source.frameScale)
+    }
 }

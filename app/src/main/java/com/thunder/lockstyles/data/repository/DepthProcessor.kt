@@ -1,9 +1,12 @@
 package com.thunder.lockstyles.data.repository
 
 import android.graphics.Bitmap
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import com.thunder.lockstyles.data.source.FrameZoom
 import com.thunder.lockstyles.data.source.depth.DepthStore
+import com.thunder.lockstyles.data.source.depth.Matte
+import com.thunder.lockstyles.data.source.depth.RawMask
 import com.thunder.lockstyles.data.source.depth.SubjectSegmenter
 import com.thunder.lockstyles.domain.model.DepthModelState
 import com.thunder.lockstyles.domain.model.DepthStatus
@@ -33,20 +36,57 @@ class DepthProcessor(
                 return@withLock
             }
             if (force) segmenter.reset()
-            store.setStatus(DepthStatus.EXTRACTING)
-            val subject = segmenter.subject(input)
-            when {
-                subject != null -> store.save(frameKey, FrameZoom.zoomed(subject, scale), subject)
-                segmenter.state.value == DepthModelState.UNAVAILABLE -> {
-                    store.clear()
-                    store.setStatus(DepthStatus.UNAVAILABLE)
-                }
-                else -> {
-                    store.clear()
-                    store.setStatus(DepthStatus.NO_SUBJECT)
-                }
-            }
+            extract(input, frameKey, scale)
         }
+    }
+
+    /**
+     * Shapes the cutout again after a sensitivity / edge / softness change. The model output of this wallpaper is
+     * cached, so this takes a moment; only a wallpaper without a cached mask runs the model.
+     */
+    suspend fun reshape(frame: Bitmap?, scale: Float) = withContext(Dispatchers.Default) {
+        lock.withLock {
+            if (!store.settings.value.enabled) return@withLock
+            val input = frame?.let(::limited) ?: return@withLock
+            val frameKey = keyOf(input)
+            val mask = store.loadMask(frameKey)
+            if (mask == null || mask.width != input.width || mask.height != input.height) extract(input, frameKey, scale) else publish(input, frameKey, mask, scale)
+        }
+    }
+
+    private suspend fun extract(input: Bitmap, frameKey: String, scale: Float) {
+        store.setStatus(DepthStatus.EXTRACTING)
+        val mask = segmenter.mask(input)
+        if (mask != null) {
+            store.saveMask(frameKey, mask)
+            publish(input, frameKey, mask, scale)
+            return
+        }
+        store.clear()
+        when (segmenter.state.value) {
+            DepthModelState.UNAVAILABLE, DepthModelState.MISSING -> store.setStatus(DepthStatus.UNAVAILABLE)
+            else -> store.setStatus(DepthStatus.NO_SUBJECT)
+        }
+    }
+
+    private fun publish(input: Bitmap, frameKey: String, mask: RawMask, scale: Float) {
+        val alpha = Matte.refine(mask, store.settings.value.cutout)
+        if (Matte.coverage(alpha) < MIN_COVERAGE) {
+            store.clearSubject()
+            store.setStatus(DepthStatus.NO_SUBJECT)
+            return
+        }
+        val subject = cutout(input, alpha)
+        store.save(frameKey, FrameZoom.zoomed(subject, scale), subject)
+    }
+
+    private fun cutout(frame: Bitmap, alpha: ByteArray): Bitmap {
+        val width = frame.width
+        val height = frame.height
+        val pixels = IntArray(width * height)
+        frame.getPixels(pixels, 0, width, 0, 0, width, height)
+        for (i in pixels.indices) pixels[i] = ((alpha[i].toInt() and 0xFF) shl 24) or (pixels[i] and 0x00FFFFFF)
+        return createBitmap(width, height, Bitmap.Config.ARGB_8888).also { it.setPixels(pixels, 0, width, 0, 0, width, height) }
     }
 
     private fun limited(bitmap: Bitmap): Bitmap {
@@ -65,5 +105,6 @@ class DepthProcessor(
 
     private companion object {
         const val MAX_SIDE = 1600
+        const val MIN_COVERAGE = 0.015f
     }
 }

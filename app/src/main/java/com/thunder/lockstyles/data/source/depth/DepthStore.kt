@@ -8,9 +8,14 @@ import androidx.core.content.edit
 import com.thunder.lockstyles.data.source.PrefKeys
 import com.thunder.lockstyles.data.source.WallpaperContract
 import com.thunder.lockstyles.data.source.RemoteLinkSource
+import com.thunder.lockstyles.domain.model.CutoutSettings
 import com.thunder.lockstyles.domain.model.DepthSettings
 import com.thunder.lockstyles.domain.model.DepthStatus
+import java.io.DataInputStream
+import java.io.DataOutputStream
 import java.io.File
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,11 +24,17 @@ class DepthStore(context: Context) {
 
     private val prefs: SharedPreferences = context.getSharedPreferences(PrefKeys.GROUP, Context.MODE_PRIVATE)
     private val preview = File(context.filesDir, PREVIEW_FILE)
+    private val maskFile = File(context.filesDir, MASK_FILE)
     private val settingsState = MutableStateFlow(
         DepthSettings(
             prefs.getBoolean(PrefKeys.DEPTH_ENABLED, false),
             prefs.getFloat(PrefKeys.DEPTH_OPACITY, 1f),
-            prefs.getBoolean(PrefKeys.DEPTH_WIDGETS_FRONT, true)
+            prefs.getBoolean(PrefKeys.DEPTH_WIDGETS_FRONT, true),
+            CutoutSettings(
+                prefs.getFloat(PrefKeys.DEPTH_SENSITIVITY, CutoutSettings.DEFAULT_SENSITIVITY),
+                prefs.getFloat(PrefKeys.DEPTH_EDGE, CutoutSettings.DEFAULT_EDGE),
+                prefs.getFloat(PrefKeys.DEPTH_SOFTNESS, CutoutSettings.DEFAULT_SOFTNESS)
+            ).coerced()
         )
     )
     private val subjectState = MutableStateFlow<Bitmap?>(null)
@@ -47,6 +58,16 @@ class DepthStore(context: Context) {
     }
 
     fun clear() {
+        preview.delete()
+        maskFile.delete()
+        subjectState.value = null
+        prefs.edit { remove(PrefKeys.DEPTH_KEY) }
+        RemoteLinkSource.deleteFile(WallpaperContract.DEPTH_FILE)
+        RemoteLinkSource.edit { it.remove(PrefKeys.DEPTH_STAMP) }
+    }
+
+    /** Drops the shown cutout but keeps the cached model mask, so changing the controls can bring a subject back. */
+    fun clearSubject() {
         preview.delete()
         subjectState.value = null
         prefs.edit { remove(PrefKeys.DEPTH_KEY) }
@@ -82,6 +103,42 @@ class DepthStore(context: Context) {
         pushSettings()
     }
 
+    fun setCutout(cutout: CutoutSettings) {
+        val value = cutout.coerced()
+        prefs.edit {
+            putFloat(PrefKeys.DEPTH_SENSITIVITY, value.sensitivity)
+            putFloat(PrefKeys.DEPTH_EDGE, value.edge)
+            putFloat(PrefKeys.DEPTH_SOFTNESS, value.softness)
+        }
+        settingsState.value = settingsState.value.copy(cutout = value)
+    }
+
+    /** The model output is kept so the cutout controls can re-shape it without running the model again. */
+    fun saveMask(key: String, mask: RawMask) {
+        runCatching {
+            DataOutputStream(GZIPOutputStream(maskFile.outputStream().buffered())).use {
+                it.writeUTF(key)
+                it.writeInt(mask.width)
+                it.writeInt(mask.height)
+                it.write(mask.bytes)
+            }
+        }.onFailure { maskFile.delete() }
+    }
+
+    fun loadMask(key: String): RawMask? {
+        if (!maskFile.isFile) return null
+        return runCatching {
+            DataInputStream(GZIPInputStream(maskFile.inputStream().buffered())).use {
+                if (it.readUTF() != key) return null
+                val width = it.readInt()
+                val height = it.readInt()
+                val bytes = ByteArray(width * height)
+                it.readFully(bytes)
+                RawMask(width, height, bytes)
+            }
+        }.getOrNull()
+    }
+
     fun save(key: String, previewSubject: Bitmap, lockSubject: Bitmap?) {
         preview.outputStream().use { previewSubject.compress(Bitmap.CompressFormat.PNG, FULL_QUALITY, it) }
         subjectState.value = previewSubject
@@ -106,6 +163,7 @@ class DepthStore(context: Context) {
 
     private companion object {
         const val PREVIEW_FILE = "depth_preview.png"
+        const val MASK_FILE = "depth_mask.bin"
         const val FULL_QUALITY = 100
     }
 }

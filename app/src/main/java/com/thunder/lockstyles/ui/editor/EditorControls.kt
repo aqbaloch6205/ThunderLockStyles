@@ -126,7 +126,8 @@ fun RangeSlider(
     range: ClosedFloatingPointRange<Float>,
     onChange: (Float) -> Unit,
     start: (@Composable () -> Unit)? = null,
-    end: (@Composable () -> Unit)? = null
+    end: (@Composable () -> Unit)? = null,
+    onChangeFinished: (() -> Unit)? = null
 ) {
     Row(
         Modifier
@@ -147,7 +148,10 @@ fun RangeSlider(
                     onChange(it)
                 },
                 valueRange = active,
-                onValueChangeFinished = { held = null }
+                onValueChangeFinished = {
+                    held = null
+                    onChangeFinished?.invoke()
+                }
             )
         }
         end?.invoke()

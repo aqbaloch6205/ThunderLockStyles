@@ -40,3 +40,4 @@ desktop.ini
 # Local
 *md
 !README.md
+app/src/main/assets/depth/*.onnx

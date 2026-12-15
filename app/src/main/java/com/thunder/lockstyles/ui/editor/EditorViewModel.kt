@@ -15,6 +15,9 @@ import com.thunder.lockstyles.domain.model.ClockFace
 import com.thunder.lockstyles.domain.model.ComposedFaces
 import com.thunder.lockstyles.domain.model.CompositionDraft
 import com.thunder.lockstyles.domain.model.CompositionItem
+import com.thunder.lockstyles.domain.model.CutoutSettings
+import com.thunder.lockstyles.domain.model.DepthSettings
+import com.thunder.lockstyles.domain.model.DepthStatus
 import com.thunder.lockstyles.domain.model.EditScope
 import com.thunder.lockstyles.domain.model.FaceAlign
 import com.thunder.lockstyles.domain.model.FaceLayer
@@ -31,7 +34,13 @@ import com.thunder.lockstyles.domain.usecase.GetCompositionDraftUseCase
 import com.thunder.lockstyles.domain.usecase.GroupItemsUseCase
 import com.thunder.lockstyles.domain.usecase.ImportFontUseCase
 import com.thunder.lockstyles.domain.usecase.ImportImageUseCase
+import com.thunder.lockstyles.domain.usecase.ObserveDepthSettingsUseCase
+import com.thunder.lockstyles.domain.usecase.ObserveDepthStatusUseCase
 import com.thunder.lockstyles.domain.usecase.ObserveUserFontsUseCase
+import com.thunder.lockstyles.domain.usecase.RetryDepthUseCase
+import com.thunder.lockstyles.domain.usecase.SetDepthCutoutUseCase
+import com.thunder.lockstyles.domain.usecase.SetDepthEnabledUseCase
+import com.thunder.lockstyles.domain.usecase.SetDepthOpacityUseCase
 import com.thunder.lockstyles.domain.usecase.RemoveFromGroupUseCase
 import com.thunder.lockstyles.domain.usecase.SaveCompositionUseCase
 import com.thunder.lockstyles.domain.usecase.SetUpAppWidgetUseCase
@@ -53,8 +62,36 @@ class EditorViewModel(
     private val groupItems: GroupItemsUseCase,
     private val ungroupItem: UngroupItemUseCase,
     private val removeFromGroup: RemoveFromGroupUseCase,
-    private val setUpAppWidget: SetUpAppWidgetUseCase
+    private val setUpAppWidget: SetUpAppWidgetUseCase,
+    observeDepthSettings: ObserveDepthSettingsUseCase,
+    observeDepthStatus: ObserveDepthStatusUseCase,
+    private val setDepthEnabled: SetDepthEnabledUseCase,
+    private val setDepthOpacity: SetDepthOpacityUseCase,
+    private val setDepthCutout: SetDepthCutoutUseCase,
+    private val retryDepth: RetryDepthUseCase
 ) : ViewModel() {
+
+    val depthSettings: StateFlow<DepthSettings> = observeDepthSettings()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), DepthSettings())
+
+    val depthStatus: StateFlow<DepthStatus> = observeDepthStatus()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), DepthStatus.OFF)
+
+    fun onDepthEnabledChange(enabled: Boolean) {
+        viewModelScope.launch { setDepthEnabled(enabled) }
+    }
+
+    fun onDepthOpacityChange(opacity: Float) {
+        viewModelScope.launch { setDepthOpacity(opacity) }
+    }
+
+    fun onDepthCutoutChange(cutout: CutoutSettings) {
+        viewModelScope.launch { setDepthCutout(cutout) }
+    }
+
+    fun onDepthRetry() {
+        viewModelScope.launch { retryDepth() }
+    }
 
     val userFonts: StateFlow<List<UserFont>> = observeUserFonts()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), emptyList())
