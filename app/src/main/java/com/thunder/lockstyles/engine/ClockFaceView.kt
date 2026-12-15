@@ -903,7 +903,14 @@ class ClockFaceView(
         }
 
         val ordered = face.depthBehind != null
-        if (ordered || widgetsAboveDepth) {
+        val layered = ordered || widgetsAboveDepth
+        if (layered && depthClashes()) {
+            // Smart overlap: the subject would hide too much of the clock, so the clock stays in front instead.
+            depthDrawer?.invoke(canvas) ?: drawDepth(canvas)
+            face.layers.forEachIndexed { index, layer -> drawLayer(index, layer) }
+            drawingInk = null
+            drawingBorderInk = null
+        } else if (layered) {
             val back = depthBackLayers()
             face.layers.forEachIndexed { index, layer -> if (back[index]) drawLayer(index, layer) }
             drawingInk = null
@@ -1759,6 +1766,60 @@ class ClockFaceView(
         return depthBack
     }
 
+    private var clashBitmap: Bitmap? = null
+    private var clashFace: ClockFace? = null
+    private val clashFrame = RectF()
+    private var clashSize = 0
+    private var clashSleep = -1
+    private var clashResult = false
+
+    /**
+     * Smart overlap, like the OEM depth wallpapers: the subject only goes over the clock when it covers a small part of
+     * it. When it would hide most of the digits the clock is drawn in front and the subject stays behind.
+     */
+    private fun depthClashes(): Boolean {
+        val bitmap = depthBitmap ?: return false
+        if (backdropFrame.isEmpty || width <= 0 || height <= 0) return false
+        val sleep = (max(aodProgress, sleepProgress) * CLASH_SLEEP_STEPS).toInt()
+        val size = width * 31 + height
+        if (clashBitmap === bitmap && clashFace === face && clashSize == size && clashSleep == sleep && clashFrame == backdropFrame) return clashResult
+        clashBitmap = bitmap
+        clashFace = face
+        clashSize = size
+        clashSleep = sleep
+        clashFrame.set(backdropFrame)
+        clashResult = runCatching { coverageOfBackLayers(bitmap) > DEPTH_CLASH_COVERAGE }.getOrDefault(false)
+        return clashResult
+    }
+
+    private fun coverageOfBackLayers(bitmap: Bitmap): Float {
+        if (bitmap.isRecycled || bitmap.config == Bitmap.Config.HARDWARE) return 0f
+        val frame = backdropFrame
+        val back = depthBackLayers()
+        val rects = layerRects()
+        var covered = 0f
+        var total = 0f
+        face.layers.forEachIndexed { index, layer ->
+            if (!back[index]) return@forEachIndexed
+            val rect = rects[layer.id] ?: return@forEachIndexed
+            val area = rect.width() * rect.height()
+            if (area <= 0f) return@forEachIndexed
+            var hits = 0
+            for (row in 0 until CLASH_GRID) {
+                val y = rect.top + rect.height() * (row + 0.5f) / CLASH_GRID
+                val py = ((y - frame.top) / frame.height() * bitmap.height).toInt()
+                for (column in 0 until CLASH_GRID) {
+                    val x = rect.left + rect.width() * (column + 0.5f) / CLASH_GRID
+                    val px = ((x - frame.left) / frame.width() * bitmap.width).toInt()
+                    if (px in 0 until bitmap.width && py in 0 until bitmap.height && Color.alpha(bitmap.getPixel(px, py)) >= CLASH_ALPHA) hits++
+                }
+            }
+            covered += area * hits / (CLASH_GRID * CLASH_GRID)
+            total += area
+        }
+        return if (total > 0f) covered / total else 0f
+    }
+
     private fun drawDepth(canvas: Canvas) {
         val bitmap = depthBitmap ?: return
         if (backdropFrame.isEmpty) return
@@ -2602,6 +2663,10 @@ class ClockFaceView(
         private val REVEAL_EASING = PathInterpolator(0.2f, 0f, 0f, 1f)
         private const val MONO_STEPS = 32f
         private const val DEPTH_FADE = 0.25f
+        private const val DEPTH_CLASH_COVERAGE = 0.3f
+        private const val CLASH_GRID = 14
+        private const val CLASH_ALPHA = 128
+        private const val CLASH_SLEEP_STEPS = 4
         private const val EMPTY_SLOT_ALPHA = 0.4f
         private const val IDLE_SETTLE_SLACK_MS = 16L
         private const val RIM_WIDTH = 0.012f

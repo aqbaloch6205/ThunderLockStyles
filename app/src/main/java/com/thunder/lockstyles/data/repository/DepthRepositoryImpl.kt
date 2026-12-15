@@ -22,7 +22,8 @@ class DepthRepositoryImpl(
     private val processor: DepthProcessor,
     private val segmenter: SubjectSegmenter,
     private val model: DepthModel,
-    private val source: WallpaperSource
+    private val source: WallpaperSource,
+    private val roots: Flow<Bitmap>
 ) : DepthRepository {
 
     override val settings: Flow<DepthSettings> = store.settings
@@ -42,6 +43,19 @@ class DepthRepositoryImpl(
             store.loadPreview()
             if (store.settings.value.enabled && source.lastFrame() == null) source.requestFrame()
         }
+        scope.launch {
+            // The preview must not wait for a lockscreen frame: the subject is found from the wallpaper the app already has,
+            // every time it changes. A real lockscreen frame, when it arrives, replaces this one.
+            roots.collect { root ->
+                if (store.settings.value.enabled && model.state.value.ready && source.lastFrame() == null) processor.process(root, 1f)
+            }
+        }
+    }
+
+    /** The lockscreen frame when there is one, else the wallpaper the preview shows (no zoom). */
+    private suspend fun frameAndScale(): Pair<Bitmap, Float>? {
+        source.lastFrame()?.let { return it to source.frameScale }
+        return source.cached()?.let { it to 1f }
     }
 
     override val status: Flow<DepthStatus> = store.status
@@ -52,16 +66,16 @@ class DepthRepositoryImpl(
 
     override suspend fun retry() {
         if (!model.state.value.ready) return model.start()
-        val frame = source.lastFrame() ?: return source.requestFrame()
-        processor.process(frame, source.frameScale, force = true)
+        val (frame, scale) = frameAndScale() ?: return source.requestFrame()
+        processor.process(frame, scale, force = true)
     }
 
     override suspend fun setEnabled(enabled: Boolean) {
         if (enabled && !model.state.value.ready) return // cannot be turned on before the model is downloaded
         store.setEnabled(enabled)
         if (!enabled) return
-        val frame = source.lastFrame() ?: return source.requestFrame()
-        processor.process(frame, source.frameScale, force = store.subject.value == null)
+        val (frame, scale) = frameAndScale() ?: return source.requestFrame()
+        processor.process(frame, scale, force = store.subject.value == null)
     }
 
     override suspend fun setOpacity(opacity: Float) = store.setOpacity(opacity)
@@ -71,6 +85,7 @@ class DepthRepositoryImpl(
     override suspend fun setCutout(cutout: CutoutSettings) {
         store.setCutout(cutout)
         if (!store.settings.value.enabled) return
-        processor.reshape(source.lastFrame() ?: return, source.frameScale)
+        val (frame, scale) = frameAndScale() ?: return
+        processor.reshape(frame, scale)
     }
 }

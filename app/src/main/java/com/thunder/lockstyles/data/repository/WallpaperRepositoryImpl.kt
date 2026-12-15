@@ -51,6 +51,10 @@ class WallpaperRepositoryImpl(
 
     private val frames = MutableSharedFlow<Bitmap>(extraBufferCapacity = 1)
 
+    private val rootState = MutableSharedFlow<Bitmap>(replay = 1, extraBufferCapacity = 1, onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
+
+    override val roots: Flow<Bitmap> = rootState
+
     override val wallpaper: Flow<Bitmap?> = channelFlow {
         var frame: Bitmap? = source.lastFrame()?.let { FrameZoom.zoomed(it, source.frameScale) }
         var root: Bitmap? = source.cached()
@@ -64,6 +68,7 @@ class WallpaperRepositoryImpl(
         source.refresh()?.let {
             publish(it)
             root = it
+            rootState.tryEmit(it)
             send(frame ?: it)
         }
         source.changes().collect {
@@ -72,6 +77,7 @@ class WallpaperRepositoryImpl(
             source.refresh()?.let { bitmap ->
                 publish(bitmap)
                 root = bitmap
+                rootState.tryEmit(bitmap)
             }
             send(root)
         }

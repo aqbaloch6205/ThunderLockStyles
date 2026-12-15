@@ -184,7 +184,7 @@ class AppContainer(context: Context) {
     private val depthProcessor = DepthProcessor(depthStore, subjectSegmenter)
     private val wallpaperRepository: WallpaperRepository =
         WallpaperRepositoryImpl(wallpaperSource, RemoteLinkSource)
-    private val depthRepository: DepthRepository = DepthRepositoryImpl(depthStore, depthProcessor, subjectSegmenter, depthModel, wallpaperSource)
+    private val depthRepository: DepthRepository = DepthRepositoryImpl(depthStore, depthProcessor, subjectSegmenter, depthModel, wallpaperSource, wallpaperRepository.roots)
     private val presetTransferRepository: PresetTransferRepository =
         PresetTransferRepositoryImpl(PresetDocumentSource(context), myFaces, imageStore, presetPreviews, fontStore, previewFonts)
     private val licenseRepository: LicenseRepository = LicenseRepositoryImpl(context)
