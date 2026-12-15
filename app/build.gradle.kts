@@ -26,11 +26,6 @@ android {
         }
     }
 
-    // IS-Net model (assets/depth/isnet.onnx) is read straight from the APK, so it must stay uncompressed.
-    androidResources {
-        noCompress += "onnx"
-    }
-
     // debug-signed like Thunder Styles, so every build is installable; re-sign with the ROM platform key for /system_ext/priv-app
     val releaseSigning = signingConfigs.getByName("debug")
 

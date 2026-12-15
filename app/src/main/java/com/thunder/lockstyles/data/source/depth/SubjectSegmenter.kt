@@ -7,11 +7,17 @@ import android.content.Context
 import android.graphics.Bitmap
 import com.thunder.lockstyles.domain.model.DepthModelState
 import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,9 +29,9 @@ import kotlinx.coroutines.withContext
  * Nothing here goes through Google Play services, so the SELinux "dlopen failed ... Permission denied" that hit the
  * ML Kit module cannot happen: libonnxruntime.so is loaded from this app's own native library directory.
  *
- * The model file is looked up in this order:
+ * The model file (~170 MB) is not in the APK. It is looked up in this order:
  *  1. /system_ext/etc/thunder/depth/isnet.onnx (or /product/etc/...), for ROMs that ship it next to the app
- *  2. assets/depth/isnet.onnx inside the APK, copied once to the app's no-backup files so ONNX Runtime can map it
+ *  2. the app's no-backup files, downloaded once on first use (resumable, MD5 checked)
  */
 class SubjectSegmenter(private val context: Context) {
 
@@ -44,7 +50,7 @@ class SubjectSegmenter(private val context: Context) {
     suspend fun check() {
         stateFlow.value = when {
             broken -> DepthModelState.UNAVAILABLE
-            withContext(Dispatchers.IO) { modelAvailable() } -> DepthModelState.READY
+            withContext(Dispatchers.IO) { modelFile() } != null -> DepthModelState.READY
             else -> DepthModelState.MISSING
         }
     }
@@ -53,7 +59,7 @@ class SubjectSegmenter(private val context: Context) {
     suspend fun mask(bitmap: Bitmap): RawMask? = withContext(Dispatchers.Default) {
         if (broken) return@withContext null
         try {
-            val model = withContext(Dispatchers.IO) { modelFile() }
+            val model = withContext(Dispatchers.IO) { modelFile() ?: download() }
             if (model == null) {
                 stateFlow.value = DepthModelState.MISSING
                 return@withContext null
@@ -133,36 +139,75 @@ class SubjectSegmenter(private val context: Context) {
 
     private fun systemModel(): File? = SYSTEM_MODELS.map(::File).firstOrNull { it.isFile && it.length() > 0 }
 
-    private fun bundledTarget(): File {
-        val stamp = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(0L)
-        return File(File(context.noBackupFilesDir, MODEL_DIR), "isnet-$stamp.onnx")
-    }
+    private fun downloaded() = File(File(context.noBackupFilesDir, MODEL_DIR), MODEL_NAME)
 
-    /** Cheap check for the status row: nothing is copied here. */
-    private fun modelAvailable(): Boolean =
-        systemModel() != null || bundledTarget().isFile || runCatching { context.assets.list(MODEL_DIR)?.contains(MODEL_NAME) == true }.getOrDefault(false)
+    private fun modelFile(): File? = systemModel() ?: downloaded().takeIf { it.isFile && it.length() > 0 }
 
-    private fun modelFile(): File? = systemModel() ?: bundledModel()
-
-    @Synchronized
-    private fun bundledModel(): File? {
-        val target = bundledTarget()
+    /** Fetches the model once. Resumes a partial file, and keeps only a file whose MD5 matches. Null on any failure. */
+    private suspend fun download(): File? {
+        stateFlow.value = DepthModelState.DOWNLOADING
+        val target = downloaded()
         val directory = target.parentFile ?: return null
-        if (target.isFile && target.length() > 0) return target
-        return runCatching {
+        val partial = File(directory, "$MODEL_NAME.part")
+        val job = currentCoroutineContext()[Job]
+        return try {
             directory.mkdirs()
-            directory.listFiles()?.forEach { it.delete() }
-            val partial = File(directory, "isnet.partial")
-            context.assets.open(ASSET).use { input -> partial.outputStream().use { input.copyTo(it) } }
+            val have = if (partial.isFile) partial.length() else 0L
+            val connection = (URL(MODEL_URL).openConnection() as HttpURLConnection).apply {
+                connectTimeout = TIMEOUT_MS
+                readTimeout = TIMEOUT_MS
+                if (have > 0) setRequestProperty("Range", "bytes=$have-")
+            }
+            try {
+                val resumed = connection.responseCode == HttpURLConnection.HTTP_PARTIAL
+                if (connection.responseCode != HttpURLConnection.HTTP_OK && !resumed) error("HTTP ${connection.responseCode}")
+                connection.inputStream.use { input ->
+                    FileOutputStream(partial, resumed).use { output ->
+                        val buffer = ByteArray(BUFFER)
+                        while (true) {
+                            if (job?.isActive == false) throw CancellationException("download cancelled")
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            output.write(buffer, 0, read)
+                        }
+                    }
+                }
+            } finally {
+                connection.disconnect()
+            }
+            if (md5(partial) != MODEL_MD5) {
+                partial.delete()
+                error("checksum mismatch")
+            }
             if (!partial.renameTo(target)) error("cannot move the model into place")
             target
-        }.getOrNull()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            null // network or disk trouble: the partial file stays so the next try resumes
+        }
+    }
+
+    private fun md5(file: File): String {
+        val digest = MessageDigest.getInstance("MD5")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(BUFFER)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private companion object {
         const val MODEL_DIR = "depth"
         const val MODEL_NAME = "isnet.onnx"
-        const val ASSET = "$MODEL_DIR/$MODEL_NAME"
+        const val MODEL_URL = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx"
+        const val MODEL_MD5 = "fc16ebd8b0c10d971d3513d564d01e29"
+        const val TIMEOUT_MS = 30_000
+        const val BUFFER = 64 * 1024
         val SYSTEM_MODELS = listOf("/system_ext/etc/thunder/depth/isnet.onnx", "/product/etc/thunder/depth/isnet.onnx")
         const val SIDE = 1024
         const val CHANNELS = 3

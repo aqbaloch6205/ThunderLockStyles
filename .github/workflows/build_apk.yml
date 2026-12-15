@@ -17,19 +17,6 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      # IS-Net is ~170 MB, too big for git, so CI fetches it. Drop your own file at
-      # app/src/main/assets/depth/isnet.onnx (git-ignored) to skip this, or put it on the ROM at
-      # /system_ext/etc/thunder/depth/isnet.onnx and the APK needs no model at all.
-      - name: Fetch IS-Net model
-        run: |
-          mkdir -p app/src/main/assets/depth
-          if [ ! -s app/src/main/assets/depth/isnet.onnx ]; then
-            curl -fL --retry 3 -o app/src/main/assets/depth/isnet.onnx \
-              https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx
-          fi
-          echo "fc16ebd8b0c10d971d3513d564d01e29  app/src/main/assets/depth/isnet.onnx" | md5sum -c -
-          ls -l app/src/main/assets/depth
-
       - name: Build
         run: |
           chmod +x gradlew

@@ -36,13 +36,11 @@ may show a few compile errors to fix.
 ## Depth effect model (IS-Net)
 
 The depth effect finds the wallpaper subject with IS-Net (`isnet-general-use`, Apache-2.0) on ONNX Runtime, inside this
-app. It no longer uses Google Play services / ML Kit, so ROM SELinux policy for GMS module files does not matter.
+app, with no Google Play services / ML Kit. The ~170 MB model is not in the APK: it is downloaded once on first use
+(resumable, MD5 checked) into the app's no-backup storage. Needs internet that one time.
 
-Model file, first match wins:
-
-1. `/system_ext/etc/thunder/depth/isnet.onnx` (or `/product/etc/thunder/depth/isnet.onnx`): ship it with the ROM, no APK bloat.
-2. `app/src/main/assets/depth/isnet.onnx`: CI downloads it (MD5 checked); for a local build download it from
-   https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx
+To ship it with a ROM instead, put it at `/system_ext/etc/thunder/depth/isnet.onnx` (or `/product/etc/...`); the app
+uses that and never downloads.
 
 Cutout controls (editor, with nothing selected, and Settings > Depth effect): sensitivity, edge, softness. The model
 output is cached per wallpaper, so changing them re-shapes the cutout without running the model again.

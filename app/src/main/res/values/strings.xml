@@ -410,8 +410,8 @@
     <string name="status_depth_model">Depth model</string>
     <string name="depth_model_checking">Checking</string>
     <string name="depth_model_ready">Ready</string>
-    <string name="depth_model_downloading">Preparing</string>
-    <string name="depth_model_missing">Model file missing</string>
+    <string name="depth_model_downloading">Downloading</string>
+    <string name="depth_model_missing">Not downloaded</string>
     <string name="depth_model_unavailable">Could not run</string>
     <string name="about_source">Original source</string>
     <string name="layer_image">Image</string>
@@ -484,11 +484,11 @@
     <string name="action_change">Change</string>
     <string name="label_stretch_x">Stretch width</string>
     <string name="depth_status_waiting">Lock your phone once to capture the wallpaper</string>
-    <string name="depth_status_preparing">Preparing the subject model</string>
+    <string name="depth_status_preparing">Downloading the subject model (~170 MB)</string>
     <string name="depth_status_extracting">Finding the subject</string>
     <string name="depth_status_ready">Subject ready</string>
     <string name="depth_status_no_subject">No clear subject in this wallpaper</string>
-    <string name="depth_status_unavailable">Subject model is missing or could not run</string>
+    <string name="depth_status_unavailable">Subject model could not download or run</string>
     <string name="action_retry">Retry</string>
     <string name="label_border">Border</string>
     <string name="label_border_width">Border width</string>
