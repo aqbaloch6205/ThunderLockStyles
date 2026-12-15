@@ -31,6 +31,7 @@ import com.thunder.lockstyles.ui.theme.Ink
 import com.thunder.lockstyles.ui.theme.LocalPalette
 import com.thunder.lockstyles.ui.theme.SurfaceHigh
 import com.kyant.backdrop.backdrops.layerBackdrop
+import com.thunder.lockstyles.data.source.depth.ClockClear
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
 @Composable
@@ -106,6 +107,17 @@ fun LockscreenPreview(
                         view.setBackdrop(bitmap)
                     }
                     view.setDepth(depth?.bitmap, depth?.opacity ?: 0f, depth?.widgetsFront == true)
+                    view.onDepthClash = if (depth == null) null else { rect ->
+                        // The smart overlap kept the clock in front here: the real lockscreen has to know too (see ClockClear).
+                        val mode = if (largeProgress() >= 0.5f) ClockClear.LARGE else ClockClear.SMALL
+                        val frame = geometry.frame(largeProgress())
+                        val originX = widthPx * frame.left
+                        val originY = heightPx * frame.top
+                        ClockClear.report(
+                            mode,
+                            rect?.let { RectF((originX + it.left) / widthPx, (originY + it.top) / heightPx, (originX + it.right) / widthPx, (originY + it.bottom) / heightPx) }
+                        )
+                    }
                     if (bitmap != null) {
                         view.setBackdropFrame(backdropFrame(bitmap, widthPx, heightPx, geometry, largeProgress()))
                     }

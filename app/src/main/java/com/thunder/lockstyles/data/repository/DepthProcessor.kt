@@ -89,7 +89,7 @@ class DepthProcessor(
             return false
         }
         val subject = cutout(input, alpha)
-        store.save(frameKey, FrameZoom.zoomed(subject, scale), subject)
+        store.save(frameKey, FrameZoom.zoomed(subject, scale), subject, scale)
         return true
     }
 

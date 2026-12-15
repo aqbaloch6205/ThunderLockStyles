@@ -1788,17 +1788,27 @@ class ClockFaceView(
         clashSize = size
         clashSleep = sleep
         clashFrame.set(backdropFrame)
-        clashResult = runCatching { coverageOfBackLayers(bitmap) > DEPTH_CLASH_COVERAGE }.getOrDefault(false)
+        clashUnion.setEmpty()
+        clashResult = runCatching { coverageOfBackLayers(bitmap) }.getOrDefault(false)
+        val reported = if (clashResult) RectF(clashUnion) else null
+        post { onDepthClash?.invoke(reported) }
         return clashResult
     }
 
-    private fun coverageOfBackLayers(bitmap: Bitmap): Float {
-        if (bitmap.isRecycled || bitmap.config == Bitmap.Config.HARDWARE) return 0f
+    /** Told (on the main thread) when the smart overlap decides the clock must stay in front: the area it takes, in view pixels; null otherwise. */
+    var onDepthClash: ((RectF?) -> Unit)? = null
+
+    private val clashUnion = RectF()
+
+    /** True when the subject would hide too much of the clock: of the whole clock, or of any one part of it (digits, date). */
+    private fun coverageOfBackLayers(bitmap: Bitmap): Boolean {
+        if (bitmap.isRecycled || bitmap.config == Bitmap.Config.HARDWARE) return false
         val frame = backdropFrame
         val back = depthBackLayers()
         val rects = layerRects()
         var covered = 0f
         var total = 0f
+        var worst = 0f
         face.layers.forEachIndexed { index, layer ->
             if (!back[index]) return@forEachIndexed
             val rect = rects[layer.id] ?: return@forEachIndexed
@@ -1816,8 +1826,12 @@ class ClockFaceView(
             }
             covered += area * hits / (CLASH_GRID * CLASH_GRID)
             total += area
+            worst = max(worst, hits.toFloat() / (CLASH_GRID * CLASH_GRID))
+            if (clashUnion.isEmpty) clashUnion.set(rect) else clashUnion.union(rect)
         }
-        return if (total > 0f) covered / total else 0f
+        val margin = max(clashUnion.width(), clashUnion.height()) * CLASH_MARGIN
+        clashUnion.inset(-margin, -margin)
+        return total > 0f && (covered / total > DEPTH_CLASH_COVERAGE || worst > DEPTH_CLASH_PART)
     }
 
     private fun drawDepth(canvas: Canvas) {
@@ -2663,7 +2677,9 @@ class ClockFaceView(
         private val REVEAL_EASING = PathInterpolator(0.2f, 0f, 0f, 1f)
         private const val MONO_STEPS = 32f
         private const val DEPTH_FADE = 0.25f
-        private const val DEPTH_CLASH_COVERAGE = 0.3f
+        private const val DEPTH_CLASH_COVERAGE = 0.12f
+        private const val DEPTH_CLASH_PART = 0.45f
+        private const val CLASH_MARGIN = 0.02f
         private const val CLASH_GRID = 14
         private const val CLASH_ALPHA = 128
         private const val CLASH_SLEEP_STEPS = 4

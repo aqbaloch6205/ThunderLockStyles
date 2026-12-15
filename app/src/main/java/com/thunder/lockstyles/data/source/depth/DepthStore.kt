@@ -3,6 +3,11 @@ package com.thunder.lockstyles.data.source.depth
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
+import android.graphics.RectF
+import android.graphics.PorterDuffXfermode
+import android.graphics.PorterDuff
+import android.graphics.Paint
+import android.graphics.Canvas
 import android.graphics.BitmapFactory
 import androidx.core.content.edit
 import com.thunder.lockstyles.data.source.PrefKeys
@@ -18,6 +23,7 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.concurrent.thread
 import kotlinx.coroutines.flow.asStateFlow
 
 class DepthStore(context: Context) {
@@ -25,6 +31,9 @@ class DepthStore(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences(PrefKeys.GROUP, Context.MODE_PRIVATE)
     private val preview = File(context.filesDir, PREVIEW_FILE)
     private val maskFile = File(context.filesDir, MASK_FILE)
+    private val lockRaw = File(context.filesDir, LOCK_RAW_FILE)
+    private val clears = HashMap<String, RectF>()
+    private var lockBitmap: Bitmap? = null
     private val settingsState = MutableStateFlow(
         DepthSettings(
             prefs.getBoolean(PrefKeys.DEPTH_ENABLED, false),
@@ -50,6 +59,7 @@ class DepthStore(context: Context) {
 
     init {
         RemoteLinkSource.addBindListener { pushSettings() }
+        ClockClear.sink = this
     }
 
     fun loadPreview() {
@@ -60,6 +70,7 @@ class DepthStore(context: Context) {
     fun clear() {
         preview.delete()
         maskFile.delete()
+        forgetLock()
         subjectState.value = null
         prefs.edit { remove(PrefKeys.DEPTH_KEY) }
         RemoteLinkSource.deleteFile(WallpaperContract.DEPTH_FILE)
@@ -69,10 +80,18 @@ class DepthStore(context: Context) {
     /** Drops the shown cutout but keeps the cached model mask, so changing the controls can bring a subject back. */
     fun clearSubject() {
         preview.delete()
+        forgetLock()
         subjectState.value = null
         prefs.edit { remove(PrefKeys.DEPTH_KEY) }
         RemoteLinkSource.deleteFile(WallpaperContract.DEPTH_FILE)
         RemoteLinkSource.edit { it.remove(PrefKeys.DEPTH_STAMP) }
+    }
+
+    private fun forgetLock() {
+        synchronized(clears) {
+            lockBitmap = null
+            lockRaw.delete()
+        }
     }
 
     fun setStatus(status: DepthStatus) {
@@ -139,17 +158,67 @@ class DepthStore(context: Context) {
         }.getOrNull()
     }
 
-    fun save(key: String, previewSubject: Bitmap, lockSubject: Bitmap?) {
+    fun save(key: String, previewSubject: Bitmap, lockSubject: Bitmap?, scale: Float = 1f) {
         preview.outputStream().use { previewSubject.compress(Bitmap.CompressFormat.PNG, FULL_QUALITY, it) }
         subjectState.value = previewSubject
         statusState.value = DepthStatus.READY
-        val written = lockSubject != null && RemoteLinkSource.writeFile(WallpaperContract.DEPTH_FILE) {
-            lockSubject.compress(Bitmap.CompressFormat.PNG, FULL_QUALITY, it)
+        synchronized(clears) {
+            lockBitmap = lockSubject
+            if (lockSubject != null) {
+                runCatching { lockRaw.outputStream().use { lockSubject.compress(Bitmap.CompressFormat.PNG, FULL_QUALITY, it) } }
+                prefs.edit { putFloat(LOCK_SCALE, scale) }
+            } else {
+                lockRaw.delete()
+            }
+            val written = lockSubject != null && writeLock(lockSubject, scale)
+            prefs.edit { putString(PrefKeys.DEPTH_KEY, key) }
+            stamp(written)
         }
-        prefs.edit { putString(PrefKeys.DEPTH_KEY, key) }
+    }
+
+    /** The preview decided where the clock stays in front of the subject (null = nowhere) for this clock size. */
+    fun setClockClear(mode: String, area: RectF?) {
+        thread(name = "clock-clear") {
+            synchronized(clears) {
+                val before = clears[mode]
+                if (area == null) clears.remove(mode) else clears[mode] = RectF(area)
+                if (before == area) return@synchronized
+                if (subjectState.value == null || !settingsState.value.enabled) return@synchronized
+                val raw = lockBitmap ?: runCatching { BitmapFactory.decodeFile(lockRaw.path) }.getOrNull() ?: return@synchronized
+                lockBitmap = raw
+                stamp(writeLock(raw, prefs.getFloat(LOCK_SCALE, 1f)))
+            }
+        }
+    }
+
+    private fun stamp(written: Boolean) {
         RemoteLinkSource.edit {
             if (written) it.putLong(PrefKeys.DEPTH_STAMP, System.currentTimeMillis()) else it.remove(PrefKeys.DEPTH_STAMP)
         }
+    }
+
+    /** Writes the subject for the lockscreen, with the areas where the clock stays in front cleared. */
+    private fun writeLock(raw: Bitmap, scale: Float): Boolean {
+        val output = if (clears.isEmpty()) raw else cleared(raw, scale)
+        val ok = RemoteLinkSource.writeFile(WallpaperContract.DEPTH_FILE) { output.compress(Bitmap.CompressFormat.PNG, FULL_QUALITY, it) }
+        if (output !== raw) output.recycle()
+        return ok
+    }
+
+    private fun cleared(raw: Bitmap, scale: Float): Bitmap {
+        val output = raw.copy(Bitmap.Config.ARGB_8888, true)
+        val canvas = Canvas(output)
+        val paint = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
+        val zoom = if (scale > 1f) scale else 1f
+        // screen fraction -> position in the subject picture (the lockscreen zooms it around the centre)
+        fun u(fraction: Float) = 0.5f + (fraction - 0.5f) / zoom
+        for (area in clears.values) {
+            canvas.drawRect(
+                u(area.left) * output.width, u(area.top) * output.height,
+                u(area.right) * output.width, u(area.bottom) * output.height, paint
+            )
+        }
+        return output
     }
 
     private fun pushSettings() {
@@ -164,6 +233,8 @@ class DepthStore(context: Context) {
     private companion object {
         const val PREVIEW_FILE = "depth_preview.png"
         const val MASK_FILE = "depth_mask.bin"
+        const val LOCK_RAW_FILE = "depth_lock_raw.png"
+        const val LOCK_SCALE = "depth_lock_scale"
         const val FULL_QUALITY = 100
     }
 }
