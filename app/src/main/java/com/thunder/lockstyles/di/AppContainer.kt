@@ -212,10 +212,15 @@ class AppContainer(context: Context) {
 
     init {
         containerScope.launch { bindScreenToWallpaper() }
+        // root work waits on the background threads, never on the ones the UI needs
+        containerScope.launch(com.thunder.lockstyles.core.Work.background) {
+            runCatching { com.thunder.lockstyles.data.source.ColorSourceLock.lockOnce(context) }
+        }
     }
     val savedScreens: com.thunder.lockstyles.domain.repository.SavedScreenRepository = com.thunder.lockstyles.data.repository.SavedScreenRepositoryImpl(context)
     val pendingEdit = com.thunder.lockstyles.domain.usecase.PendingEdit()
     val screenBridge = com.thunder.lockstyles.data.source.ScreenBridge(settingsRepository, faceRepository, applyComposition, wallpaperLibrary)
+    val screenLibrary = com.thunder.lockstyles.data.repository.ScreenLibrary(savedScreens, screenBridge, wallpaperLibrary, com.thunder.lockstyles.data.source.ScreenSnapshots(context))
     val syncAppliedFace = SyncAppliedFaceUseCase(applyComposition)
     val createFace = CreateFaceUseCase(faceRepository)
     val deleteFace = DeleteFaceUseCase(faceRepository, settingsRepository, updateComposition, imageRepository)

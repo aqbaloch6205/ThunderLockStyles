@@ -258,6 +258,7 @@ fun HomeScreen(
     var actionsFor by remember { mutableStateOf<FacePreset?>(null) }
     var naming by remember { mutableStateOf<FacePreset?>(null) }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
+    var editorMenuOpen by rememberSaveable { mutableStateOf(false) }
     var savingStyle by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val liveWallpaper by viewModel.liveWallpaper.collectAsStateWithLifecycle()
@@ -414,13 +415,12 @@ fun HomeScreen(
                         canUndo = editorState.canUndo,
                         canRedo = editorState.canRedo,
                         fullscreen = fullscreen,
-                        guides = guides,
                         onCancel = ::closeEditor,
                         onUndo = editor::undo,
                         onRedo = editor::redo,
                         onSave = { editor.save(::closeEditor) },
                         onToggleFullscreen = { fullscreen = !fullscreen },
-                        onToggleGuides = { guides = !guides }
+                        onMore = { editorMenuOpen = true }
                     )
                 } else {
                     TopBar(state.moduleStatus, fullscreen, styleStatus.changed, { fullscreen = !fullscreen }, onOpenStatus) { menuOpen = true }
@@ -603,6 +603,25 @@ fun HomeScreen(
                 onSave = { name -> naming?.let { viewModel.onDuplicate(it, name) } },
                 onDismiss = { naming = null }
             )
+            GlassMenu(visible = editorMenuOpen && editing, onDismiss = { editorMenuOpen = false }, top = MENU_TOP, end = MENU_END) {
+                GlassMenuItem(
+                    if (guides) R.drawable.ic_guides else R.drawable.ic_guides_off,
+                    stringResource(if (guides) R.string.action_hide_guides else R.string.action_show_guides),
+                    {
+                        editorMenuOpen = false
+                        guides = !guides
+                    }
+                )
+                GlassMenuItem(R.drawable.ic_save, stringResource(R.string.menu_save_as_screen), {
+                    editorMenuOpen = false
+                    editor.save {
+                        viewModel.saveAsScreen { ok ->
+                            Toast.makeText(toastContext, if (ok) R.string.screen_saved_new else R.string.action_save_failed, Toast.LENGTH_SHORT).show()
+                            closeEditor()
+                        }
+                    }
+                })
+            }
             GlassMenu(visible = menuOpen && !editing, onDismiss = { menuOpen = false }, top = MENU_TOP, end = MENU_END) {
                 val updatable = styleStatus.presetStyle
                 if (styleStatus.changed && updatable != null) {

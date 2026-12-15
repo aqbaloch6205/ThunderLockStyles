@@ -182,7 +182,7 @@ fun ScreensScreen(
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            ScreenCard(item, item.screen.id == state.activeId, state.currentKey, dark, viewModel)
+                            ScreenCard(item, item.screen.id == state.activeId, dark, viewModel)
                         }
                     }
                 }
@@ -244,13 +244,13 @@ fun ScreensScreen(
 }
 
 @Composable
-private fun ScreenCard(item: ScreenItem, active: Boolean, currentKey: String, dark: Boolean, viewModel: ScreensViewModel) {
+private fun ScreenCard(item: ScreenItem, active: Boolean, dark: Boolean, viewModel: ScreensViewModel) {
     val outer = LocalWallpaper.current
-    val key = item.screen.wallKey
-    // the screen in use always shows the live wallpaper; `outer` is a key so the card updates when it finishes loading
-    val live = active
-    val wallpaper by produceState<ImageBitmap?>(null, key, currentKey, dark, live, outer) {
-        value = (if (live) outer else null) ?: viewModel.wallpaper(key, dark, CARD_PIXELS)?.asImageBitmap() ?: value
+    val screen = item.screen
+    // every card shows its own wallpaper (library picture or the screen's snapshot); the screen in use shows the live one
+    // as soon as it has loaded (`outer` is a key, so the card updates by itself)
+    val wallpaper by produceState<ImageBitmap?>(null, screen.id, screen.wallKey, dark, active, outer) {
+        value = (if (active) outer else null) ?: viewModel.wallpaper(screen, dark, CARD_PIXELS)?.asImageBitmap() ?: value
     }
     // using a screen: the card settles with a small spring
     val bump = remember { Animatable(1f) }

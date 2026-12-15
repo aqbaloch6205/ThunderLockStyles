@@ -82,7 +82,8 @@ class HomeViewModel(
     private val isSmartspacerInstalled: IsSmartspacerInstalledUseCase,
     private val wallpaperLibrary: WallpaperLibraryRepository,
     private val applyWallpaper: ApplyWallpaperUseCase,
-    private val pendingEdit: com.thunder.lockstyles.domain.usecase.PendingEdit
+    private val pendingEdit: com.thunder.lockstyles.domain.usecase.PendingEdit,
+    private val screenLibrary: com.thunder.lockstyles.data.repository.ScreenLibrary
 ) : ViewModel() {
 
     private val appWidgetList = MutableStateFlow<List<AppWidgetOption>?>(null)
@@ -175,6 +176,11 @@ class HomeViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), HomeUiState())
 
     fun takePendingEdit(): Boolean = pendingEdit.take()
+
+    /** Keeps what is being edited as a new screen on the Screens page (the screen it was opened from stays as it was). */
+    fun saveAsScreen(done: (Boolean) -> Unit) {
+        viewModelScope.launch { done(screenLibrary.saveAsNew() != null) }
+    }
 
     fun onTabChange(selected: FaceTab) {
         if (selected == FaceTab.WALLPAPERS) wallpaperLibrary.refreshKey() else wallpaperLibrary.discardStaged()

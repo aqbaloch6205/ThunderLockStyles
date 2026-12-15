@@ -38,13 +38,12 @@ fun EditorTopBar(
     canUndo: Boolean,
     canRedo: Boolean,
     fullscreen: Boolean,
-    guides: Boolean,
     onCancel: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onSave: () -> Unit,
     onToggleFullscreen: () -> Unit,
-    onToggleGuides: () -> Unit,
+    onMore: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -63,11 +62,11 @@ fun EditorTopBar(
                 onClick = onCancel,
                 description = stringResource(R.string.action_cancel)
             )
-            Crossfade(guides, animationSpec = tween(220), label = "guides") { shown ->
+            Crossfade(fullscreen, animationSpec = tween(220), label = "fullscreen") { full ->
                 GlassIconButton(
-                    if (shown) R.drawable.ic_guides else R.drawable.ic_guides_off,
-                    onClick = onToggleGuides,
-                    description = stringResource(if (shown) R.string.action_hide_guides else R.string.action_show_guides)
+                    if (full) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen,
+                    onClick = onToggleFullscreen,
+                    description = stringResource(if (full) R.string.action_exit_fullscreen else R.string.action_fullscreen)
                 )
             }
         }
@@ -77,13 +76,11 @@ fun EditorTopBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Crossfade(fullscreen, animationSpec = tween(220), label = "fullscreen") { full ->
-                GlassIconButton(
-                    if (full) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen,
-                    onClick = onToggleFullscreen,
-                    description = stringResource(if (full) R.string.action_exit_fullscreen else R.string.action_fullscreen)
-                )
-            }
+            GlassIconButton(
+                R.drawable.ic_more,
+                onClick = onMore,
+                description = stringResource(R.string.action_more)
+            )
             GlassIconButton(
                 R.drawable.ic_check,
                 onClick = onSave,

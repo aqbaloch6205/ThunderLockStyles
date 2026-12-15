@@ -27,6 +27,8 @@ interface WallpaperLibraryRepository {
     fun prefetch(entry: WallpaperEntry)
     /** Keeps a wallpaper that was set outside the app (key "id:...") as a Gallery picture, so a screen can bring it back. */
     suspend fun saveCurrent(): WallpaperEntry?
+    /** What the lock screen shows right now as a picture (null when it cannot be read). */
+    suspend fun currentPicture(): Bitmap?
     /** Whether the wallpaper that was applied last was the dark picture (null when never applied from this app). */
     fun appliedDark(): Boolean?
     fun refreshKey(): String

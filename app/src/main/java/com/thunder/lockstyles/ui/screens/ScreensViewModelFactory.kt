@@ -8,7 +8,7 @@ import com.thunder.lockstyles.di.AppContainer
 fun screensViewModelFactory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
     initializer {
         ScreensViewModel(
-            repository = container.savedScreens,
+            library = container.screenLibrary,
             bridge = container.screenBridge,
             wallpapers = container.wallpaperLibrary,
             pendingEdit = container.pendingEdit

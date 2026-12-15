@@ -29,7 +29,8 @@ fun homeViewModelFactory(container: AppContainer): ViewModelProvider.Factory = v
             loadAppWidgetPreview = container.loadAppWidgetPreview,
             wallpaperLibrary = container.wallpaperLibrary,
             applyWallpaper = container.applyWallpaper,
-            pendingEdit = container.pendingEdit
+            pendingEdit = container.pendingEdit,
+            screenLibrary = container.screenLibrary
         )
     }
 }

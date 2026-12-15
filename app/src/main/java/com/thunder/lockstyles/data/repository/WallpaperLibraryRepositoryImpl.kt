@@ -9,6 +9,8 @@ import android.net.Uri
 import android.util.LruCache
 import androidx.core.content.edit
 import androidx.core.graphics.drawable.toBitmap
+import com.thunder.lockstyles.core.SmartLoader
+import com.thunder.lockstyles.core.Work
 import com.thunder.lockstyles.data.mapper.CompositionJsonMapper
 import com.thunder.lockstyles.domain.model.WallpaperEntry
 import com.thunder.lockstyles.domain.model.WallpaperScreen
@@ -37,14 +39,13 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
 
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val manager get() = WallpaperManager.getInstance(context)
-    private val thumbs = object : LruCache<String, Bitmap>(THUMB_CACHE) {
-        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
-    }
+    // each picture is decoded once, however many cards / prefetches ask for it at the same time
+    private data class ThumbKey(val path: String, val width: Int)
+
+    private val thumbs = SmartLoader<ThumbKey, Bitmap>(THUMB_CACHE, { it.byteCount }) { key -> decodeThumb(key) }
 
     // decoded full size pictures of the wallpapers used lately (light and dark), so applying one again needs no decode
-    private val full = object : LruCache<String, Bitmap>(FULL_CACHE) {
-        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
-    }
+    private val full = SmartLoader<String, Bitmap>(FULL_CACHE, { it.byteCount }) { path -> BitmapFactory.decodeFile(path) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile
     private var applyJob: Job? = null
@@ -58,7 +59,7 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
     private var stagedDark = false
     override val staged: StateFlow<WallpaperEntry?> = stagedFlow
 
-    override suspend fun stage(entry: WallpaperEntry, dark: Boolean): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun stage(entry: WallpaperEntry, dark: Boolean): Boolean = withContext(Work.interactive) {
         val path = entry.path(dark) ?: return@withContext false
         val bitmap = fullBitmap(path) ?: return@withContext false
         stagedDark = dark
@@ -149,7 +150,7 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
         val all = File(context.filesDir, GALLERY_DIR).listFiles { f -> f.isPicture() }?.sortedByDescending { it.lastModified() } ?: return
         all.drop(MAX_PHOTOS).forEach { file ->
             file.delete()
-            thumbs.snapshot().keys.filter { it.startsWith(file.path) }.forEach { thumbs.remove(it) }
+            thumbs.remove { it.path == file.path }
             prefs.edit { remove(LINK + "gallery:${file.name}") }
         }
         linked.value = linkedKeysNow()
@@ -164,31 +165,40 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
 
     override fun bindingSuppressed(): Boolean = System.currentTimeMillis() < suppressedUntil
 
-    override suspend fun thumbnail(entry: WallpaperEntry, dark: Boolean, width: Int): Bitmap? = withContext(Dispatchers.IO) {
-        val path = entry.path(dark) ?: return@withContext null
-        val id = "$path@$width"
-        thumbs.get(id)?.let { return@withContext it }
-        // small copies of the pictures that were shown are kept on disk, so the next start needs no big decode
-        val file = File(thumbDir, "${(id + File(path).lastModified()).hashCode().toUInt()}.jpg")
-        if (file.isFile) BitmapFactory.decodeFile(file.path)?.let { thumbs.put(id, it); return@withContext it }
+    override suspend fun thumbnail(entry: WallpaperEntry, dark: Boolean, width: Int): Bitmap? {
+        val path = entry.path(dark) ?: return null
+        return thumbs.get(ThumbKey(path, width))
+    }
+
+    /** Runs on a [Work] thread. Small copies of the pictures that were shown are kept on disk, so the next start needs no big decode. */
+    private fun decodeThumb(key: ThumbKey): Bitmap? {
+        val path = key.path
+        val width = key.width
+        val file = File(thumbDir, "${("$path@$width" + File(path).lastModified()).hashCode().toUInt()}.jpg")
+        if (file.isFile) BitmapFactory.decodeFile(file.path)?.let { return it }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(path, bounds)
         var sample = 1
         while (bounds.outWidth / (sample * 2) >= width) sample *= 2
         val bitmap = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
-        bitmap?.also {
-            thumbs.put(id, it)
-            runCatching { file.outputStream().use { out -> it.compress(Bitmap.CompressFormat.JPEG, 90, out) } }
-        }
+        bitmap?.let { runCatching { file.outputStream().use { out -> it.compress(Bitmap.CompressFormat.JPEG, 90, out) } } }
+        return bitmap
     }
 
-    private fun fullBitmap(path: String): Bitmap? =
-        full.get(path) ?: BitmapFactory.decodeFile(path)?.also { full.put(path, it) }
+    private suspend fun fullBitmap(path: String): Bitmap? = full.get(path)
 
+    /** Light and dark are decoded at the same time, on the background threads. */
     override fun prefetch(entry: WallpaperEntry) {
-        scope.launch {
-            listOfNotNull(entry.lightPath, entry.darkPath).distinct().forEach { runCatching { fullBitmap(it) } }
-        }
+        listOfNotNull(entry.lightPath, entry.darkPath).distinct().forEach { full.warm(it) }
+    }
+
+    /** What the lock screen shows right now, as a picture: the one being set, else the app's copy of the live wallpaper. */
+    override suspend fun currentPicture(): Bitmap? = withContext(Work.interactive) {
+        if (applyJob?.isActive == true) previewFlow.value?.let { return@withContext it }
+        runCatching {
+            File(context.cacheDir, LIVE_CACHE).takeIf { it.isFile }?.let { BitmapFactory.decodeFile(it.path) }
+                ?: manager.drawable?.toBitmap()
+        }.getOrNull()
     }
 
     override suspend fun saveCurrent(): WallpaperEntry? = withContext(Dispatchers.IO) {
