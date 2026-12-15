@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import com.thunder.lockstyles.data.source.FrameZoom
+import com.thunder.lockstyles.data.source.depth.DepthEstimator
 import com.thunder.lockstyles.data.source.depth.DepthStore
 import com.thunder.lockstyles.data.source.depth.Matte
 import com.thunder.lockstyles.data.source.depth.RawMask
@@ -20,7 +21,8 @@ import kotlinx.coroutines.withContext
 
 class DepthProcessor(
     private val store: DepthStore,
-    private val segmenter: SubjectSegmenter
+    private val segmenter: SubjectSegmenter,
+    private val estimator: DepthEstimator
 ) {
 
     private val lock = Mutex()
@@ -43,37 +45,52 @@ class DepthProcessor(
      * Shapes the cutout again after a sensitivity / edge / softness change. The model output of this wallpaper is
      * cached, so this takes a moment; only a wallpaper without a cached mask runs the model.
      */
-    suspend fun reshape(frame: Bitmap?, scale: Float) = withContext(Dispatchers.Default) {
+    suspend fun reshape(frame: Bitmap?, scale: Float): Unit = withContext(Dispatchers.Default) {
         lock.withLock {
             if (!store.settings.value.enabled) return@withLock
             val input = frame?.let(::limited) ?: return@withLock
             val frameKey = keyOf(input)
             val mask = store.loadMask(frameKey)
-            if (mask == null || mask.width != input.width || mask.height != input.height) extract(input, frameKey, scale) else publish(input, frameKey, mask, scale)
+            if (mask == null || mask.width != input.width || mask.height != input.height) {
+                extract(input, frameKey, scale)
+            } else {
+                publish(input, frameKey, mask, scale)
+            }
+            Unit
         }
     }
 
     private suspend fun extract(input: Bitmap, frameKey: String, scale: Float) {
         store.setStatus(DepthStatus.EXTRACTING)
-        val mask = segmenter.mask(input)
-        if (mask != null) {
-            store.saveMask(frameKey, mask)
-            publish(input, frameKey, mask, scale)
+        // 1. a clear subject (person, object): IS-Net
+        val primary = segmenter.mask(input)
+        if (primary != null) {
+            store.saveMask(frameKey, primary)
+            if (publish(input, frameKey, primary, scale)) return
+        }
+        // 2. no single subject (a landscape): the nearest layer, from the depth model
+        val layers = estimator.mask(input)
+        if (layers != null) {
+            store.saveMask(frameKey, layers)
+            publish(input, frameKey, layers, scale)
             return
         }
+        if (primary != null) return // publish() already said there is no subject
         store.clear()
         store.setStatus(if (segmenter.usable) DepthStatus.NO_SUBJECT else DepthStatus.UNAVAILABLE)
     }
 
-    private fun publish(input: Bitmap, frameKey: String, mask: RawMask, scale: Float) {
+    /** Cuts the subject out of [input]; false (and "no subject") when the mask covers too little. */
+    private fun publish(input: Bitmap, frameKey: String, mask: RawMask, scale: Float): Boolean {
         val alpha = Matte.refine(mask, store.settings.value.cutout)
         if (Matte.coverage(alpha) < MIN_COVERAGE) {
             store.clearSubject()
             store.setStatus(DepthStatus.NO_SUBJECT)
-            return
+            return false
         }
         val subject = cutout(input, alpha)
         store.save(frameKey, FrameZoom.zoomed(subject, scale), subject)
+        return true
     }
 
     private fun cutout(frame: Bitmap, alpha: ByteArray): Bitmap {

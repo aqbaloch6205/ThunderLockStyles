@@ -33,7 +33,11 @@ font_abril, font_anton, font_archivo, font_bagel_fat, font_bebas, font_big_shoul
 Actions -> "Build Thunder Lock Styles APK". Not compiled in the porting environment (no network), so the first CI run
 may show a few compile errors to fix.
 
-## Depth effect model (IS-Net)
+## Depth effect model (IS-Net + Depth Anything V2)
+
+Two models, one download: IS-Net finds a clear subject; when there is none (landscapes), Depth Anything V2 Small tells
+near from far and the nearest layer becomes the subject. The depth file has no MD5 yet (`DepthModel.DEPTH`), only a size check.
+
 
 The depth effect finds the wallpaper subject with IS-Net (`isnet-general-use`, Apache-2.0) on ONNX Runtime, inside this
 app, with no Google Play services / ML Kit. The ~170 MB model is not in the APK and is not downloaded by itself: the

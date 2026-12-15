@@ -181,7 +181,8 @@ class AppContainer(context: Context) {
     private val fontRepository: FontRepository = FontRepositoryImpl(fontStore)
     val depthModel = DepthModel(context)
     private val subjectSegmenter = SubjectSegmenter(depthModel)
-    private val depthProcessor = DepthProcessor(depthStore, subjectSegmenter)
+    private val depthEstimator = com.thunder.lockstyles.data.source.depth.DepthEstimator(depthModel)
+    private val depthProcessor = DepthProcessor(depthStore, subjectSegmenter, depthEstimator)
     private val wallpaperRepository: WallpaperRepository =
         WallpaperRepositoryImpl(wallpaperSource, RemoteLinkSource)
     private val depthRepository: DepthRepository = DepthRepositoryImpl(depthStore, depthProcessor, subjectSegmenter, depthModel, wallpaperSource, wallpaperRepository.roots)
