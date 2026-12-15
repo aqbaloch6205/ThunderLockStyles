@@ -12,6 +12,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.thunder.lockstyles.core.SmartLoader
 import com.thunder.lockstyles.core.Work
 import com.thunder.lockstyles.data.mapper.CompositionJsonMapper
+import com.thunder.lockstyles.data.source.StylesBridge
 import com.thunder.lockstyles.domain.model.WallpaperEntry
 import com.thunder.lockstyles.domain.model.WallpaperScreen
 import com.thunder.lockstyles.domain.repository.WallpaperLibraryRepository
@@ -257,9 +258,10 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
                 previewFlow.value = bitmap
                 ensureActive()
                 val id = withContext(NonCancellable) {
-                    runCatching { setSystem(bitmap) }.getOrElse {
+                    // Thunder Styles sets the wallpaper (and keeps the light / dark following); only without it is it set here
+                    StylesBridge.apply(context, entry, dark) ?: runCatching { setLocal(entry, path) }.getOrElse {
                         delay(RETRY_MS)
-                        setSystem(bitmap)
+                        setLocal(entry, path)
                     }
                 }
                 synchronized(this@WallpaperLibraryRepositoryImpl) {
@@ -277,8 +279,41 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
         return true
     }
 
-    private fun setSystem(bitmap: Bitmap): Int =
-        manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
+    private fun setLocal(entry: WallpaperEntry, path: String): Int {
+        registerAuto(entry)
+        return setSystemFile(path)
+    }
+
+    /** Same as Thunder Styles: the picture's own file goes to the system (home and lock), no re-encoding of a decoded copy. */
+    private fun setSystemFile(path: String): Int =
+        java.io.FileInputStream(path).use { manager.setStream(it, null, true, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK) }
+
+    /** A design that has a light and a dark picture follows the theme from now on; a photo or a one-picture wallpaper does not. */
+    private fun registerAuto(entry: WallpaperEntry) {
+        prefs.edit {
+            if (entry.lightPath != null && entry.darkPath != null) putString(AUTO_KEY, entry.key) else remove(AUTO_KEY)
+        }
+    }
+
+    /**
+     * The system theme changed (called from the Application, whether or not a screen of the app is open, like Styles'
+     * "Auto light / dark"): the design that was applied last gets its picture for the new theme.
+     */
+    override suspend fun onNight(dark: Boolean) {
+        // with Thunder Styles installed it owns "Auto light / dark"; two apps doing it would undo each other
+        if (StylesBridge.available(context)) return
+        val applying = applyJob?.isActive == true
+        val owned = applying || prefs.getInt(LAST_ID, Int.MIN_VALUE) == wallpaperId()
+        // a wallpaper that was set outside this app since (Thunder Styles, the system picker) is left alone
+        if (!owned) {
+            prefs.edit { remove(AUTO_KEY) }
+            return
+        }
+        val autoKey = prefs.getString(AUTO_KEY, null) ?: return
+        val entry = entries().firstOrNull { it.key == autoKey } ?: return
+        if (entry.lightPath == null || entry.darkPath == null) return
+        setWallpaper(entry, dark)
+    }
 
     @Synchronized
     override fun refreshKey(): String = resolveKey().also { key.value = it }
@@ -353,6 +388,7 @@ class WallpaperLibraryRepositoryImpl(private val context: Context) : WallpaperLi
         const val PREVIEW_HOLD_MS = 1200L
         const val RETRY_MS = 400L
         const val LAST_ID = "last_id"
+        const val AUTO_KEY = "auto_key"
         const val LINK = "link_"
         const val THUMB_CACHE = 48 * 1024 * 1024
         val IMAGE_EXT = setOf("webp", "jpg", "jpeg", "png")

@@ -286,6 +286,11 @@ class AppContainer(context: Context) {
     val loadAppWidgetPreview = LoadAppWidgetPreviewUseCase(appWidgetRepository)
     val isSmartspacerInstalled = IsSmartspacerInstalledUseCase(smartspacerRepository)
 
+    /** The system light / dark theme changed (or the app started): the design on the wallpaper follows it, on a background thread. */
+    fun onNight(night: Boolean) {
+        containerScope.launch(com.thunder.lockstyles.core.Work.background) { runCatching { wallpaperLibrary.onNight(night) } }
+    }
+
     suspend fun handleLockscreenFrame(key: String, scale: Float) {
         val frame = wallpaperRepository.onLockscreenFrame(scale) ?: return
         depthProcessor.process(frame, scale, key)

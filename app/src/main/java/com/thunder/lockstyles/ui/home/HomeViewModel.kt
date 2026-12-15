@@ -209,12 +209,7 @@ class HomeViewModel(
                 if (entry.lightPath != null && entry.darkPath != null) wallpaperLibrary.stage(entry, dark)
                 return@launch
             }
-            val applied = wallpaperLibrary.appliedDark() ?: return@launch
-            if (applied == dark) return@launch
-            val key = wallpaperLibrary.currentKey.value
-            val entry = wallpaperLibrary.entries().firstOrNull { it.key == key } ?: return@launch
-            if (entry.lightPath == null || entry.darkPath == null) return@launch
-            wallpaperLibrary.setWallpaper(entry, dark)
+            wallpaperLibrary.onNight(dark)
         }
     }
 
