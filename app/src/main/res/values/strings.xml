@@ -719,7 +719,6 @@
     <string name="wallpapers_empty">No wallpapers found on this device</string>
     <string name="wallpaper_linked">Has its own screen</string>
     <string name="menu_screens">Screens</string>
-    <string name="action_more">More</string>
     <string name="menu_save_as_screen">Save as new screen</string>
     <string name="screen_saved_new">Saved as a new screen</string>
     <string name="screens_title">Screens</string>
