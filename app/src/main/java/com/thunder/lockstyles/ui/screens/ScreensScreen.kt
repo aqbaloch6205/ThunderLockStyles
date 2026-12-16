@@ -66,6 +66,7 @@ import com.thunder.lockstyles.ui.components.LocalDepth
 import com.thunder.lockstyles.ui.components.LocalWallpaper
 import com.thunder.lockstyles.ui.components.LockscreenPreview
 import com.thunder.lockstyles.ui.theme.Accent
+import com.thunder.lockstyles.ui.theme.Negative
 import com.thunder.lockstyles.ui.theme.OnInk
 import com.thunder.lockstyles.ui.theme.OnInkMuted
 import com.thunder.lockstyles.ui.theme.onTint
@@ -214,12 +215,16 @@ fun ScreensScreen(
                                     }
                                 }
                             }) {
-                                Text(stringResource(if (confirming) R.string.screens_confirm else R.string.action_delete))
+                                Text(
+                                    stringResource(if (confirming) R.string.screens_confirm else R.string.action_delete),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (confirming) Negative else OnInk
+                                )
                             }
                         }
                     }
                     AppButton(onClick = { viewModel.onCustomise(current.screen.id, dark, onEdit) }, tint = Accent) {
-                        Text(stringResource(R.string.screens_customise))
+                        Text(stringResource(R.string.screens_customise), style = MaterialTheme.typography.labelLarge, color = onTint(Accent))
                     }
                     Box(Modifier.width(112.dp), contentAlignment = Alignment.CenterEnd) {
                         GlassIconButton(R.drawable.ic_plus, { viewModel.onAdd(current.screen.id, dark, onEdit) }, description = stringResource(R.string.screens_add))

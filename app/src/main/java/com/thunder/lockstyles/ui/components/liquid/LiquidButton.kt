@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -22,6 +24,8 @@ import androidx.compose.ui.util.fastCoerceAtMost
 import androidx.compose.ui.util.lerp
 import com.thunder.lockstyles.ui.components.GlassSupport
 import com.thunder.lockstyles.ui.theme.FlatSurface
+import com.thunder.lockstyles.ui.theme.OnInk
+import com.thunder.lockstyles.ui.theme.onTint
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
@@ -48,6 +52,8 @@ fun LiquidButton(
     val animationScope = rememberCoroutineScope()
     val highlight = remember(animationScope) { InteractiveHighlight(animationScope) }
     val flat = FlatSurface
+    // text without its own colour used to fall back to black, which vanished on the dark glass at night
+    val contentColor = if (tint.isSpecified) onTint(tint) else OnInk
 
     Row(
         modifier
@@ -93,7 +99,7 @@ fun LiquidButton(
             .padding(horizontal = horizontalPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
-        content = content
+        content = { CompositionLocalProvider(LocalContentColor provides contentColor) { content() } }
     )
 }
 
